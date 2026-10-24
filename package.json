@@ -1,0 +1,17 @@
+{
+  "name": "games",
+  "scripts": {
+    "dev": "bun src/wordgame/main.ts",
+    "build": "scriptc build src/wordgame/main.ts -o bin/wordgame",
+    "check": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "dependencies": {
+    "scriptc": "^0.4.4"
+  },
+  "trustedDependencies": [
+    "scriptc"
+  ]
+}

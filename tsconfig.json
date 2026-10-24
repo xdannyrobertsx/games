@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    // Node types only, on purpose: scriptc compiles src/ and does not support Bun's APIs,
+    // so a Bun.* call in game code should fail here rather than at build time.
+    "types": ["node"]
+  },
+  "include": ["src/**/*.ts"],
+  // Tests run in Bun and import bun:test; checking them here would need Bun's global types,
+  // which would make Bun.* look valid in game code too.
+  "exclude": ["src/**/*.test.ts"]
+}
