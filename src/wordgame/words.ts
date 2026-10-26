@@ -1,5 +1,5 @@
 // The original Wordle lists, packed as runs of 5-letter words in sorted order (no separators),
-// so they cost one byte per letter in the binary and can be binary searched (see score.ts).
+// so they cost one byte per letter in the binary and can be binary searched (see dictionary.ts).
 // Generated from ~/scratch/wordle/src/data/words_5.ts; regenerate rather than hand-edit.
 
 // 2315 words that can be the answer
