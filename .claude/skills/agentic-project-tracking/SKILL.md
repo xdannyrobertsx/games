@@ -72,7 +72,7 @@ dependencies: [<task-slug>, <task-slug>]
 
 | Field          | Required | Values                                                          |
 | -------------- | -------- | --------------------------------------------------------------- |
-| `title`        | yes      | quoted string; the board shows it as the card title             |
+| `title`        | yes      | quoted string; the board shows it as the task's link            |
 | `status`       | yes      | `todo`, `in-progress`, `blocked`, `review`, `done`, `cancelled` |
 | `priority`     | yes      | `critical`, `high`, `medium`, `low`                             |
 | `dependencies` | no       | slugs of tasks that must finish first; omit when there are none |
@@ -91,11 +91,13 @@ screenshots and diagrams go — anything git can't hold.
 
 `projects/kanban.html` is a single page with no build step. A static server
 lists and serves `projects/`; the page reads every `*/_tasks/*.md` through the
-server's folder listings and draws the boards with pele, loaded from jsDelivr.
+server's folder listings and shows them as plain HTML tables. It is a display
+of information only: no CSS, no branding, no external scripts. Keep it that way.
 It shows:
 
-- **Board**: every project's tasks in `todo`, `in-progress`, `blocked`, `review`
-  and `done` columns, with each card's project under its title. `cancelled`
+- **All projects**: every project's tasks in `todo`, `in-progress`, `blocked`,
+  `review` and `done` columns, each header with its task count. A task is its
+  title, linked to its file, then its priority and project. `cancelled`
   deliberately has no column.
 - **One board per project**, named after the project folder, in alphabetical
   order.
@@ -114,14 +116,13 @@ seconds, so a status change shows up without a reload. Opened straight from
 disk, the page can't read the files and shows the command above instead.
 
 If `projects/kanban.html` doesn't exist, copy it from
-[references/kanban.html](references/kanban.html) and offer to change the design
-so as to align with the project it's being imported into. That copy is a
-starting template ONLY. Make changes in `projects/kanban.html`, not here.
+[references/kanban.html](references/kanban.html). That copy is a starting
+template ONLY. Make changes in `projects/kanban.html`, not here.
 
 A task with an off-vocabulary `status` has no column, so it disappears from
 every board and shows only in the Off-vocabulary table. **If you add or rename a
 status or priority, change both in the same edit:** the table above, and
 `COLUMNS`, `STATUSES` or `PRIORITIES` in the project's `kanban.html`.
 
-Pele's kanban has four priority levels. The page maps `critical` → Very High,
-`high` → High and `low` → Low, and leaves `medium` unmarked.
+Within a column, tasks are sorted by priority: `critical`, `high`, `medium`,
+then `low`.
