@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Project Board</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff;
+        --fg: #1f1f1f;
+        --muted: #6e6e6e;
+        --warn: #b3261e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121212;
+          --fg: #e4e4e4;
+          --muted: #9a9a9a;
+          --warn: #ef6b6a;
+        }
+        .pele {
+          --pele-bg: #1e1e1e;
+          --pele-fg: #e4e4e4;
+          --pele-muted: #9a9a9a;
+          --pele-line: #e4e4e4;
+          --pele-surface: #262626;
+          --pele-surface-alt: #303030;
+          --pele-border: #4a4a4a;
+          --pele-accent: #7b9be5;
+          --pele-critical: #ef6b6a;
+        }
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1200px;
+        padding: 24px 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: sans-serif;
+      }
+      h1 {
+        font-size: 1.4rem;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin-top: 2rem;
+      }
+      p {
+        color: var(--muted);
+      }
+      #status.error {
+        color: var(--warn);
+      }
+      .board {
+        position: relative;
+      }
+      table {
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 4px 12px 4px 0;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/pele@1.7.0/dist/pele.global.js"></script>
+  </head>
+  <body>
+    <h1>Project Board</h1>
+    <p id="status">Loading…</p>
+    <main id="boards"></main>
+    <script>
+      // Reads */_tasks/*.md through the server's folder listings and draws them
+      // with pele, re-reading the files every few seconds. The views and the
+      // vocabulary are defined by the agentic-project-tracking skill.
+      // Serve this folder: npx --yes serve projects
+
+      const REFRESH_MS = 3000;
+
+      // Board columns, in order. `cancelled` is a valid status but deliberately
+      // has no column.
+      const COLUMNS = [
+        ["todo", "Todo"],
+        ["in-progress", "In progress"],
+        ["blocked", "Blocked"],
+        ["review", "Review"],
+        ["done", "Done"],
+      ];
+      const STATUSES = new Set([...COLUMNS.map(([s]) => s), "cancelled"]);
+
+      // Pele's kanban knows four levels; `medium` is left unmarked.
+      const PRIORITIES = {
+        critical: "Very High",
+        high: "High",
+        medium: null,
+        low: "Low",
+      };
+
+      // Reads the frontmatter the skill describes: scalars, quoted strings, and
+      // lists written either inline or as `- item` lines.
+      function frontmatter(text) {
+        const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+        const data = {};
+        if (!match) return data;
+        let listKey = null;
+        for (const line of match[1].split(/\r?\n/)) {
+          const item = line.match(/^\s+-\s+(.*)$/);
+          if (item && listKey) {
+            data[listKey].push(unquote(item[1]));
+            continue;
+          }
+          const pair = line.match(/^([\w-]+):\s*(.*)$/);
+          if (!pair) continue;
+          const [, key, value] = pair;
+          listKey = null;
+          if (value === "") {
+            data[key] = [];
+            listKey = key;
+          } else if (value.startsWith("[")) {
+            data[key] = value
+              .slice(1, -1)
+              .split(",")
+              .map((v) => unquote(v.trim()))
+              .filter(Boolean);
+          } else {
+            data[key] = unquote(value);
+          }
+        }
+        return data;
+      }
+
+      function unquote(value) {
+        return value.replace(/^(["'])(.*)\1$/, "$2");
+      }
+
+      // Kanban labels end at the first `]`, so brackets go in as entity codes.
+      function label(text) {
+        return text.replace(/\[/g, "#91;").replace(/\]/g, "#93;");
+      }
+
+      function meta(value) {
+        return `'${String(value).replace(/'/g, "")}'`;
+      }
+
+      // A bare `priority:` parses as an empty list; report it as missing.
+      function shown(value) {
+        return value == null || value.length === 0 ? "missing" : String(value);
+      }
+
+      async function text(path) {
+        const res = await fetch(path, { cache: "no-store" });
+        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+        return res.text();
+      }
+
+      // A static server answers a folder URL with a page of links. Keep the links
+      // that point at direct children: `name/` for folders, `name.md` for files.
+      async function list(path) {
+        const base = new URL(path, location.href);
+        const doc = new DOMParser().parseFromString(
+          await text(path),
+          "text/html",
+        );
+        const entries = new Set();
+        for (const a of doc.querySelectorAll("a[href]")) {
+          const url = new URL(a.getAttribute("href"), base);
+          if (
+            url.origin !== base.origin ||
+            !url.pathname.startsWith(base.pathname)
+          )
+            continue;
+          const rest = decodeURIComponent(
+            url.pathname.slice(base.pathname.length),
+          );
+          if (rest && !rest.slice(0, -1).includes("/")) entries.add(rest);
+        }
+        return [...entries].sort();
+      }
+
+      const enc = encodeURIComponent;
+
+      async function loadProjects() {
+        const projects = [];
+        const folders = (await list("./"))
+          .filter((e) => e.endsWith("/"))
+          .map((e) => e.slice(0, -1));
+        for (const name of folders) {
+          const entries = await list(`${enc(name)}/`);
+          if (!entries.includes("_tasks/")) continue;
+          const files = (await list(`${enc(name)}/_tasks/`)).filter((f) =>
+            f.endsWith(".md"),
+          );
+          const tasks = await Promise.all(
+            files.map(async (f) => ({
+              slug: f.slice(0, -3),
+              path: `${name}/_tasks/${f}`,
+              project: name,
+              ...frontmatter(await text(`${enc(name)}/_tasks/${enc(f)}`)),
+            })),
+          );
+          const note = `${name}.md`;
+          const info = entries.includes(note)
+            ? frontmatter(await text(`${enc(name)}/${enc(note)}`))
+            : {};
+          projects.push({ name, description: info.description, tasks });
+        }
+        return projects;
+      }
+
+      function kanbanSource(tasks, { showProject }) {
+        const lines = ["kanban"];
+        for (const [status, title] of COLUMNS) {
+          lines.push(`  col-${status}[${title}]`);
+          for (const task of tasks.filter((t) => t.status === status)) {
+            const fields = [];
+            if (showProject) fields.push(`assigned: ${meta(task.project)}`);
+            const priority = PRIORITIES[task.priority];
+            if (priority) fields.push(`priority: ${meta(priority)}`);
+            const extra = fields.length ? `@{ ${fields.join(", ")} }` : "";
+            lines.push(
+              `    ${task.slug}[${label(task.title ?? task.slug)}]${extra}`,
+            );
+          }
+        }
+        return lines.join("\n");
+      }
+
+      function offVocabulary(tasks) {
+        return tasks.filter(
+          (t) => !STATUSES.has(t.status) || !(t.priority in PRIORITIES),
+        );
+      }
+
+      // One section per view, kept across refreshes so a board only redraws when
+      // its kanban source changes.
+      const boards = document.getElementById("boards");
+      const status = document.getElementById("status");
+      const views = new Map();
+
+      function section(key) {
+        let view = views.get(key);
+        if (!view) {
+          const el = document.createElement("section");
+          el.innerHTML = '<h2></h2><p></p><div class="board"></div>';
+          view = {
+            el,
+            heading: el.children[0],
+            description: el.children[1],
+            board: el.children[2],
+          };
+          views.set(key, view);
+        }
+        return view;
+      }
+
+      function showBoard(key, heading, description, source) {
+        const view = section(key);
+        view.heading.textContent = heading;
+        view.description.textContent = description ?? "";
+        if (!view.diagram) view.diagram = pele.mount(view.board, source);
+        else if (view.diagram.source !== source) view.diagram.update(source);
+        return view.el;
+      }
+
+      function showOffVocabulary(tasks) {
+        const view = section("off-vocabulary");
+        view.heading.textContent = "Off-vocabulary";
+        view.description.textContent =
+          "These tasks have no column on the boards above.";
+        const table = document.createElement("table");
+        table.innerHTML =
+          "<thead><tr><th>File</th><th>Status</th><th>Priority</th></tr></thead><tbody></tbody>";
+        for (const t of tasks) {
+          const row = table.tBodies[0].insertRow();
+          for (const value of [t.path, shown(t.status), shown(t.priority)])
+            row.insertCell().textContent = value;
+        }
+        view.board.replaceChildren(table);
+        return view.el;
+      }
+
+      let busy = false;
+
+      async function refresh() {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+          const projects = await loadProjects();
+          const all = projects.flatMap((p) => p.tasks);
+          const strays = offVocabulary(all);
+          const shownViews = [
+            showBoard(
+              "board",
+              "Board",
+              "Every project",
+              kanbanSource(all, { showProject: true }),
+            ),
+            ...projects.map((p) =>
+              showBoard(
+                `project:${p.name}`,
+                p.name,
+                p.description,
+                kanbanSource(p.tasks, { showProject: false }),
+              ),
+            ),
+          ];
+          if (strays.length) shownViews.push(showOffVocabulary(strays));
+          boards.replaceChildren(...shownViews);
+          const closed = all.filter(
+            (t) => t.status === "done" || t.status === "cancelled",
+          ).length;
+          status.className = "";
+          status.textContent = `${projects.length} project(s), ${all.length} task(s), ${closed} closed · read ${new Date().toLocaleTimeString()}`;
+        } catch (error) {
+          status.className = "error";
+          status.textContent =
+            location.protocol === "file:"
+              ? "This page reads the task files through a server. Run: npx --yes serve projects"
+              : `Couldn't read the task files: ${error.message}`;
+        } finally {
+          busy = false;
+        }
+      }
+
+      refresh();
+      setInterval(refresh, REFRESH_MS);
+      document.addEventListener("visibilitychange", refresh);
+    </script>
+  </body>
+</html>
