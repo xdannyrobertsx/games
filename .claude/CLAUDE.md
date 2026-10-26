@@ -1,122 +1,57 @@
+## Goal: the smallest binaries we can write in TypeScript
+
+Games are compiled to native executables by scriptc (pre-1.0, experimental).
+Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at ~109 MB),
+so weigh binary size whenever you add code. The wordgame binary is ~400 KB stripped;
+`src/wordgame/main.test.ts` enforces a size budget.
+
 ## scriptc comes first
 
-Game code in `src/` (everything except `*.test.ts`) is compiled to native executables by scriptc, which does not support Bun's APIs.
-In that code, use Node APIs (`node:readline`, `node:fs`, `process`), never `Bun.*`.
-The advice below about preferring Bun APIs applies only to code that runs in Bun, such as tests.
-Bun is still the package manager, script runner, and test runner, and `bun:test` is fine in test files.
-`tsconfig.json` loads only Node's types on purpose, so `bun run check` flags any `Bun.*` use in game code before scriptc does.
+Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, which embeds no JavaScript engine
+and implements only a subset of Node's APIs natively.
 
-Default to using Bun instead of Node.js.
+- Use Node APIs (`node:readline`, `node:fs`, `process`). `tsconfig.json` loads only Node's types.
+- The binary is the source of truth. Node runs code that scriptc can't compile, and unsupported code can
+  still build, then throw at runtime. Running `npm run dev` only shows the game works in Node; `npm test` builds
+  and exercises the real binary.
+- Keep code fully typed. `any` and untyped values fall to scriptc's slower dynamic tier;
+  `npm run coverage` fails if likely-hot code does (SC6101).
+- Unsupported: `eval` and `new Function` (throw `EvalError`), `WeakRef`, `FinalizationRegistry` callbacks,
+  changing class prototypes, object-to-primitive `==`.
+- No npm dependencies by default. If one is worth it, it needs type declarations, a clean
+  `npm run coverage`, a test against the binary, and a look at the size change.
+- `scriptc run` does not pass command-line arguments to the program; build and run `bin/wordgame` instead.
+- Prerequisites: clang (scriptc links with it) and Node 24+ (scriptc's install script runs under Node).
+- scriptc changes quickly. When something seems off, check https://scriptc.dev/llms.txt before assuming.
 
-- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
-- Use `bun test` instead of `jest` or `vitest`
-- Use `bun check` instead of `tsc --noEmit`
-- Use `bun build <file.html|file.ts|file.css>` instead of `webpack` or `esbuild`
-- Use `bun install` instead of `npm install` or `yarn install` or `pnpm install`
-- Use `bun run <script>` instead of `npm run <script>` or `yarn run <script>` or `pnpm run <script>`
-- Use `bunx <package> <command>` instead of `npx <package> <command>`
-- Bun automatically loads .env, so don't use dotenv.
+## Node is the tooling
 
-## APIs
+Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package manager. There is no Bun in this project.
 
-- `Bun.serve()` supports WebSockets, HTTPS, and routes. Don't use `express`.
-- `bun:sqlite` for SQLite. Don't use `better-sqlite3`.
-- `Bun.redis` for Redis. Don't use `ioredis`.
-- `Bun.sql` for Postgres. Don't use `pg` or `postgres.js`.
-- `WebSocket` is built-in. Don't use `ws`.
-- Prefer `Bun.file` over `node:fs`'s readFile/writeFile
-- Bun.$`ls` instead of execa.
+- Node runs `.ts` files directly by stripping types, so use only erasable syntax: no enums, namespaces,
+  or constructor parameter properties. `tsc` enforces this (`erasableSyntaxOnly`).
+- `npm install`, `npm run <script>`, `npx <package> <command>`
+- `npm test` runs `node:test` tests (it builds the binary first)
+- `npm run check` type checks game code and tests with `tsc`
+- `npm run build` builds a stripped binary to `bin/` and prints its size; `npm run coverage` checks it compiles fully static
 
-## Testing
+## Commit messages
 
-Use `bun test` to run tests.
+Short by default; a decision always gets written down. The comment at the code a decision governs holds its
+current state; the commit records when and why it changed, so `git log --grep '^Decision:'` is the decision log.
 
-```ts#index.test.ts
-import { test, expect } from "bun:test";
+```
+<area>: <imperative summary, under ~60 chars>
 
-test("hello world", () => {
-  expect(1).toBe(1);
-});
+<What changed, only what the subject and diff don't make obvious. 1-3 lines, or omit.>
+
+Decision: <the choice, and why, in a sentence or two; name the rejected alternative if there was a real one>.
+Revisit if: <the condition that would change it>.
+Supersedes: <short sha> <subject>   (only when replacing an earlier decision)
+Size: <before> -> <after> stripped   (whenever the binary size changes)
 ```
 
-## Type checking
-
-Use `bun check` to type check the project. It reads `tsconfig.json` and reports the same errors as `tsc`.
-
-- `bun check src/index.ts` checks one file and what it imports
-- `bun --check src/index.ts`, `bun test --check` and `bun build --check` type check first, and do nothing else if there is an error
-
-## Frontend
-
-Use HTML imports with `Bun.serve()`. Don't use `vite`. HTML imports fully support React, CSS, Tailwind.
-
-Server:
-
-```ts#index.ts
-import index from "./index.html"
-
-Bun.serve({
-  routes: {
-    "/": index,
-    "/api/users/:id": {
-      GET: (req) => {
-        return new Response(JSON.stringify({ id: req.params.id }));
-      },
-    },
-  },
-  // optional websocket support
-  websocket: {
-    open: (ws) => {
-      ws.send("Hello, world!");
-    },
-    message: (ws, message) => {
-      ws.send(message);
-    },
-    close: (ws) => {
-      // handle close
-    }
-  },
-  development: {
-    hmr: true,
-    console: true,
-  }
-})
-```
-
-HTML files can import .tsx, .jsx or .js files directly and Bun's bundler will transpile & bundle automatically. `<link>` tags can point to stylesheets and Bun's CSS bundler will bundle.
-
-```html#index.html
-<html>
-  <body>
-    <h1>Hello, world!</h1>
-    <script type="module" src="./frontend.tsx"></script>
-  </body>
-</html>
-```
-
-With the following `frontend.tsx`:
-
-```tsx#frontend.tsx
-import React from "react";
-import { createRoot } from "react-dom/client";
-
-// import .css files directly and it works
-import './index.css';
-
-const root = createRoot(document.body);
-
-export default function Frontend() {
-  return <h1>Hello, world!</h1>;
-}
-
-root.render(<Frontend />);
-```
-
-Then, run index.ts
-
-```sh
-bun --hot ./index.ts
-```
-
-For more information, read the Bun API docs in `node_modules/bun-types/docs/**.mdx`.
-
+- `area` is a game directory (`wordgame`) or `tooling`, `docs`.
+- Wrap the body at 72 columns. No restating the diff, no file lists, no "this commit".
+- One `Decision:` block per decision. A commit with no decision gets no block.
+- Changing a decision: update its code comment in the same commit and add `Supersedes:`.

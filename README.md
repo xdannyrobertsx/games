@@ -1,20 +1,27 @@
 # games!
 
 this is a collection of small terminal games written in TypeScript.
-they are compiled to native executables using [scriptc](https://scriptc.dev/).
+they are compiled to small native executables using [scriptc](https://scriptc.dev/):
+the wordgame binary is about 400 KB, against about 109 MB from `bun build --compile`.
 
 currently, there's a wordle clone in `src/wordgame/`.
-play it with `bun run dev`.
-build a binary with `bun run build`,
-which runs `bunx scriptc build src/wordgame/main.ts -o bin/wordgame`.
-run the tests with `bun test`
-and type check with `bun run check`.
 
-if scriptc says its native installation is incomplete after `bun install`,
-run `bun pm trust scriptc`.
+## prerequisites
 
-game code uses Node APIs rather than Bun's,
-because scriptc compiles it and doesn't support `Bun.*` or `bun:test`.
-tests are the exception, since only Bun runs them.
+- Node.js 24 or later, pinned in `.nvmrc`. scriptc's install script runs under it
+- clang, which scriptc uses to link
+
+## usage
+
+- `npm install`
+- `npm run dev` plays the game in Node
+- `npm run build` builds a stripped binary to `bin/wordgame` and prints its size
+- `npm test` runs the tests. it rebuilds the binary and plays it end to end, and fails if it outgrows its size budget
+- `npm run coverage` fails unless the game compiles fully to native code
+- `npm run check` type checks
+
+Node runs the TypeScript directly, so game code sticks to syntax Node can strip (no enums or namespaces).
+the binary is what counts, though: scriptc supports only part of Node's APIs,
+so something that works under `npm run dev` can still fail in the binary.
 
 ###### check [scriptc docs](https://scriptc.dev/llms.txt) often - they're constantly updating!
