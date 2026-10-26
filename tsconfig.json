@@ -14,5 +14,5 @@
     // Node types only: scriptc implements Node's APIs, nothing else
     "types": ["node"]
   },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "projects/**/*.ts"]
 }
