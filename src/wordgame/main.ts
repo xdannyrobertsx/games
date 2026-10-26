@@ -1,39 +1,7 @@
 // Terminal Wordle. usage: src/wordgame/main.ts [secret-word]
 import * as readline from "node:readline";
-import { isLetters, score } from "./score.ts";
-
-const words: string[] = [
-  "crane",
-  "slate",
-  "pride",
-  "ghost",
-  "flame",
-  "stone",
-  "brave",
-  "light",
-  "pearl",
-  "storm",
-  "mango",
-  "river",
-  "cloud",
-  "tiger",
-  "plant",
-  "dream",
-  "swift",
-  "charm",
-  "frost",
-  "glide",
-  "novel",
-  "spark",
-  "trace",
-  "vivid",
-  "whale",
-  "zesty",
-  "amber",
-  "bloom",
-  "coral",
-  "drift",
-];
+import { todaysAnswer } from "./daily.ts";
+import { isLetters, isWord, score } from "./score.ts";
 
 const GREEN: string = "\x1b[30;48;2;106;170;100m";
 const YELLOW: string = "\x1b[30;48;2;201;180;88m";
@@ -41,11 +9,12 @@ const GRAY: string = "\x1b[97;48;2;90;90;90m";
 const RESET: string = "\x1b[0m";
 
 // pick the word of the day unless one was given on the command line
-const dayNumber: number = Math.floor(Date.now() / 86400000);
 const secret: string =
-  process.argv.length > 2
-    ? process.argv[2].toLowerCase()
-    : words[dayNumber % words.length];
+  process.argv.length > 2 ? process.argv[2].toLowerCase() : todaysAnswer();
+if (!isWord(secret)) {
+  process.stderr.write("not a 5-letter word from the word list: " + secret + "\n");
+  process.exit(1);
+}
 
 const maxGuesses: number = 6;
 const guesses: string[] = [];
@@ -112,6 +81,10 @@ rl.on("line", (line: string) => {
   const guess: string = line.trim().toLowerCase();
   if (guess.length !== 5 || !isLetters(guess)) {
     render(secret, "need exactly 5 letters (a-z)", true);
+    return;
+  }
+  if (!isWord(guess)) {
+    render(secret, guess.toUpperCase() + " is not in the word list", true);
     return;
   }
   guesses.push(guess);

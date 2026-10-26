@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { isLetters, score } from "./score.ts";
+import { inList, isLetters, isWord, score } from "./score.ts";
+import { ANSWERS, GUESSES } from "./words.ts";
 
 describe("score", () => {
   test("marks every letter correct for an exact match", () => {
@@ -35,5 +36,31 @@ describe("isLetters", () => {
     assert.equal(isLetters("12345"), false);
     assert.equal(isLetters("Crane"), false);
     assert.equal(isLetters("cra-e"), false);
+  });
+});
+
+describe("word lists", () => {
+  test("are packed 5-letter lowercase words in sorted order", () => {
+    for (const list of [ANSWERS, GUESSES]) {
+      assert.equal(list.length % 5, 0);
+      assert.ok(isLetters(list));
+      for (let i = 5; i < list.length; i += 5) {
+        assert.ok(list.slice(i - 5, i) < list.slice(i, i + 5));
+      }
+    }
+  });
+
+  test("inList finds the first and last words and rejects the gaps", () => {
+    assert.equal(inList(ANSWERS, ANSWERS.slice(0, 5)), true);
+    assert.equal(inList(ANSWERS, ANSWERS.slice(-5)), true);
+    assert.equal(inList(ANSWERS, "aaaaa"), false);
+    assert.equal(inList(ANSWERS, "zzzzz"), false);
+  });
+
+  test("isWord accepts answers and extra guesses, rejects non-words", () => {
+    assert.equal(isWord("crane"), true);
+    assert.equal(isWord("zymic"), true);
+    assert.equal(inList(ANSWERS, "zymic"), false);
+    assert.equal(isWord("aaaaa"), false);
   });
 });

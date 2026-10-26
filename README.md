@@ -2,9 +2,11 @@
 
 this is a collection of small terminal games written in TypeScript.
 they are compiled to small native executables using [scriptc](https://scriptc.dev/):
-the wordgame binary is about 400 KB, against about 109 MB from `bun build --compile`.
+the wordgame binary is about 480 KB (65 KB of that is the word lists), against about 109 MB from `bun build --compile`.
 
 currently, there's a wordle clone in `src/wordgame/`.
+it uses the original Wordle word lists, and the word of the day changes at local midnight.
+see `src/wordgame/daily.ts` for how it's picked.
 
 ## prerequisites
 

@@ -2,7 +2,7 @@
 
 Games are compiled to native executables by scriptc (pre-1.0, experimental).
 Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at ~109 MB),
-so weigh binary size whenever you add code. The wordgame binary is ~400 KB stripped;
+so weigh binary size whenever you add code. The wordgame binary is ~480 KB stripped, ~65 KB of it the word lists;
 `src/wordgame/main.test.ts` enforces a size budget.
 
 ## scriptc comes first
@@ -20,6 +20,8 @@ and implements only a subset of Node's APIs natively.
   changing class prototypes, object-to-primitive `==`.
 - No npm dependencies by default. If one is worth it, it needs type declarations, a clean
   `npm run coverage`, a test against the binary, and a look at the size change.
+- `src/wordgame/words.ts` is generated (see its header): packed, sorted strings rather than arrays, so the lists cost one byte per letter.
+  Don't hand-edit it, and don't convert it to `string[]` without measuring the size.
 - `scriptc run` does not pass command-line arguments to the program; build and run `bin/wordgame` instead.
 - Prerequisites: clang (scriptc links with it) and Node 24+ (scriptc's install script runs under Node).
 - scriptc changes quickly. When something seems off, check https://scriptc.dev/llms.txt before assuming.
