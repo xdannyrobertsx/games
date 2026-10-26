@@ -17,6 +17,7 @@ this skill does.
 ```
 projects/
   kanban.html               # the board: all projects, plus one view per project
+  serve.ts                  # serves the board: node projects/serve.ts
   <project>/
     <project>.md            # project note
     _tasks/
@@ -89,10 +90,13 @@ screenshots and diagrams go — anything git can't hold.
 
 ## The board
 
-`projects/kanban.html` is a single page with no build step. A static server
-lists and serves `projects/`; the page reads every `*/_tasks/*.md` through the
-server's folder listings and shows them as plain HTML tables. It is a display
-of information only: no CSS, no branding, no external scripts. Keep it that way.
+`projects/kanban.html` is a single page with no build step. `projects/serve.ts`
+serves it using only Node's built-in modules, so nothing is installed or
+downloaded (it needs Node 24 or later, which runs `.ts` files directly). The
+page reads every project's note and `_tasks/*.md` from the server's
+`/tasks.json` in one request and shows them as plain HTML tables. It is a
+display of information only: no CSS, no branding, no external scripts. Keep it
+that way.
 It shows:
 
 - **All projects**: every project's tasks in `todo`, `in-progress`, `blocked`,
@@ -108,16 +112,17 @@ To show the board, start the server in the background and give the person the
 link:
 
 ```bash
-npx --yes serve projects -l tcp://127.0.0.1:3000
+node projects/serve.ts
 ```
 
 The board is at `http://127.0.0.1:3000/kanban`. It re-reads the files every 3
 seconds, so a status change shows up without a reload. Opened straight from
 disk, the page can't read the files and shows the command above instead.
 
-If `projects/kanban.html` doesn't exist, copy it from
-[references/kanban.html](references/kanban.html). That copy is a starting
-template ONLY. Make changes in `projects/kanban.html`, not here.
+If `projects/kanban.html` or `projects/serve.ts` doesn't exist, copy it from
+[references/kanban.html](references/kanban.html) or
+[references/serve.ts](references/serve.ts). Those copies are starting
+templates ONLY. Make changes in `projects/`, not here.
 
 A task with an off-vocabulary `status` has no column, so it disappears from
 every board and shows only in the Off-vocabulary table. **If you add or rename a

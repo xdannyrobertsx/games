@@ -9,9 +9,9 @@
     <p id="status">Loading…</p>
     <main id="boards"></main>
     <script>
-      // Reads */_tasks/*.md through the server's folder listings and shows them as
-      // plain tables, re-reading every few seconds. The vocabulary is defined by the
-      // agentic-project-tracking skill. Serve this folder: npx --yes serve projects
+      // Shows every project's tasks as plain tables, re-reading them from serve.ts every few
+      // seconds. The vocabulary is defined by the agentic-project-tracking skill.
+      // Run: node projects/serve.ts
 
       const REFRESH_MS = 3000;
 
@@ -63,49 +63,22 @@
         return value == null || value.length === 0 ? "missing" : String(value);
       }
 
-      async function text(path) {
-        const res = await fetch(path, { cache: "no-store" });
-        if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
-        return res.text();
-      }
-
-      // A static server answers a folder URL with a page of links. Keep the links
-      // that point at direct children: `name/` for folders, `name.md` for files.
-      async function list(path) {
-        const base = new URL(path, location.href);
-        const doc = new DOMParser().parseFromString(await text(path), "text/html");
-        const entries = new Set();
-        for (const a of doc.querySelectorAll("a[href]")) {
-          const url = new URL(a.getAttribute("href"), base);
-          if (url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) continue;
-          const rest = decodeURIComponent(url.pathname.slice(base.pathname.length));
-          if (rest && !rest.slice(0, -1).includes("/")) entries.add(rest);
-        }
-        return [...entries].sort();
-      }
-
       const enc = encodeURIComponent;
 
+      // serve.ts returns every project's note and task files as raw text in one response
       async function loadProjects() {
-        const projects = [];
-        const folders = (await list("./")).filter((e) => e.endsWith("/")).map((e) => e.slice(0, -1));
-        for (const name of folders) {
-          const entries = await list(`${enc(name)}/`);
-          if (!entries.includes("_tasks/")) continue;
-          const files = (await list(`${enc(name)}/_tasks/`)).filter((f) => f.endsWith(".md"));
-          const tasks = await Promise.all(
-            files.map(async (f) => ({
-              slug: f.slice(0, -3),
-              path: `${enc(name)}/_tasks/${enc(f)}`,
-              project: name,
-              ...frontmatter(await text(`${enc(name)}/_tasks/${enc(f)}`)),
-            })),
-          );
-          const note = `${name}.md`;
-          const info = entries.includes(note) ? frontmatter(await text(`${enc(name)}/${enc(note)}`)) : {};
-          projects.push({ name, description: info.description, tasks });
-        }
-        return projects;
+        const res = await fetch("tasks.json", { cache: "no-store" });
+        if (!res.ok) throw new Error(`tasks.json: HTTP ${res.status}`);
+        return (await res.json()).map(({ name, note, tasks }) => ({
+          name,
+          description: note ? frontmatter(note).description : undefined,
+          tasks: tasks.map(({ file, text }) => ({
+            slug: file.slice(0, -3),
+            path: `${enc(name)}/_tasks/${enc(file)}`,
+            project: name,
+            ...frontmatter(text),
+          })),
+        }));
       }
 
       // creates an element; strings become text, never markup
@@ -179,7 +152,7 @@
         } catch (error) {
           status.textContent =
             location.protocol === "file:"
-              ? "This page reads the task files through a server. Run: npx --yes serve projects"
+              ? "This page reads the task files through a server. Run: node projects/serve.ts"
               : `Error: couldn't read the task files: ${error.message}`;
         } finally {
           busy = false;
