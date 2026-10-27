@@ -28,7 +28,7 @@ and implements only a subset of Node's APIs natively.
 
 ## Node is the tooling
 
-Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package manager. There is no Bun in this project.
+Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package manager.
 
 - Node runs `.ts` files directly by stripping types, so use only erasable syntax: no enums, namespaces,
   or constructor parameter properties. `tsc` enforces this (`erasableSyntaxOnly`).
