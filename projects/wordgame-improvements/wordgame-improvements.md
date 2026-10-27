@@ -17,3 +17,4 @@ binary is still under the size budget.
 - [Show how many answers are still possible](_tasks/words-left-hint.md)
 - [Type guesses letter by letter in raw TTY mode](_tasks/raw-mode-input.md)
 - [Pack the word lists at 3 bytes per word](_tasks/pack-word-lists.md)
+- [Draw the screen through a small diffing renderer](_tasks/tui-renderer.md)
