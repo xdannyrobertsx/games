@@ -4,8 +4,8 @@ import { ANSWERS, GUESSES } from "./words.ts";
 
 export const WORD_LENGTH: number = 5;
 export const ALPHABET_SIZE: number = 26;
-const CODE_A: number = 97;
-const CODE_Z: number = 122;
+export const CODE_A: number = 97;
+export const CODE_Z: number = 122;
 
 export function wordCount(list: string): number {
   return list.length / WORD_LENGTH;

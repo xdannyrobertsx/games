@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { before, describe, test } from "node:test";
+import { hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
 import { answerFor, localDay } from "./daily.ts";
 
 const BIN = "bin/wordgame";
@@ -15,6 +16,13 @@ function play(secret: string, input: string, tz?: string): string {
   const proc = spawnSync(BIN, args, { input, encoding: "utf8", env });
   assert.equal(proc.status, 0);
   return proc.stdout;
+}
+
+const COLS = 60;
+
+// the last frame the game showed in a COLS x rows terminal, as rows of text
+async function frameAfter(keys: string, rows: number): Promise<string[]> {
+  return textOf(lastFrame(await playInTerminal([BIN, "crane"], keys, COLS, rows), COLS, rows));
 }
 
 before(() => {
@@ -50,6 +58,43 @@ describe("wordgame binary", () => {
   test("says why it refused the secret word", () => {
     const proc = spawnSync(BIN, ["zzzzz"], { input: "", encoding: "utf8" });
     assert.match(proc.stderr, /not a 5-letter word from the word list: zzzzz/);
+  });
+
+  describe("in a terminal", { skip: !hasScript && "needs util-linux script" }, () => {
+    // a tile's letter row, as text: the letters, the width of a tile plus its gap apart
+    const row = (frame: string[], letters: string): boolean => frame.some((line) => line.trim() === letters);
+
+    test("shows typed letters in the tiles, with backspace", async () => {
+      assert.ok(row(await frameAfter("slx\x7fa", 40), "S      L      A"));
+    });
+
+    test("falls back to smaller tiles in a short terminal", async () => {
+      assert.ok(row(await frameAfter("sla", 24), "S   L   A"));
+    });
+
+    test("solves, then leaves the final board on the shell's screen", async () => {
+      const out: string = await playInTerminal([BIN, "crane"], "slate\rcrane\r", COLS, 40);
+      assert.ok(textOf(lastFrame(out, COLS, 40)).some((line) => line.includes("Solved in 2/6!")));
+      assert.match(out.slice(out.indexOf("\x1b[?1049l")), /Solved in 2\/6!/);
+    });
+
+    test("reads a pasted CR LF as one Enter", async () => {
+      const frame: string[] = await frameAfter("slate\r\n", 40);
+      assert.ok(row(frame, "S      L      A      T      E"));
+      assert.ok(!frame.some((line) => line.includes("need exactly")));
+    });
+
+    test("shows the end of the game even when more keys came with the last guess", async () => {
+      const frame: string[] = await frameAfter("crane\rxyz", 40);
+      assert.ok(frame.some((line) => line.includes("Solved in 1/6!")));
+      assert.ok(frame.some((line) => line.includes("press any key to exit")));
+    });
+
+    test("says why it rejected a word and keeps the letters", async () => {
+      const frame: string[] = await frameAfter("aaaaa\r", 40);
+      assert.ok(frame.some((line) => line.includes("AAAAA is not in the word list")));
+      assert.ok(row(frame, "A      A      A      A      A"));
+    });
   });
 
   // The binary must pick the same daily word as Node, at the player's local midnight.

@@ -2,7 +2,7 @@
 
 Games are compiled to native executables by scriptc (pre-1.0, experimental).
 Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at ~109 MB),
-so weigh binary size whenever you add code. The wordgame binary is ~480 KB stripped, ~65 KB of it the word lists;
+so weigh binary size whenever you add code. The wordgame binary is ~500 KB stripped, ~65 KB of it the word lists;
 `src/wordgame/main.test.ts` enforces a size budget.
 
 ## scriptc comes first
@@ -10,7 +10,10 @@ so weigh binary size whenever you add code. The wordgame binary is ~480 KB strip
 Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, which embeds no JavaScript engine
 and implements only a subset of Node's APIs natively.
 
-- Use Node APIs (`node:readline`, `node:fs`, `process`). `tsconfig.json` loads only Node's types.
+- Use Node APIs (`node:fs`, `process`). `tsconfig.json` loads only Node's types.
+  Some cost far more binary than they look: `node:readline` ~20 KB, `process.stdin.pause()` ~164 KB,
+  an `'uncaughtException'` listener ~16 KB.
+  The binary grows in 4 KB pages, so measure a new API with `npm run build` before keeping it.
 - The binary is the source of truth. Node runs code that scriptc can't compile, and unsupported code can
   still build, then throw at runtime. Running `npm run dev` only shows the game works in Node; `npm test` builds
   and exercises the real binary.
