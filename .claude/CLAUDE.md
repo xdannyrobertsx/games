@@ -39,6 +39,8 @@ Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package man
 - `npm test` runs `node:test` tests (it builds the binary first)
 - `npm run check` type checks game code and tests with `tsc`
 - `npm run build` builds a stripped binary to `bin/` and prints its size; `npm run coverage` checks it compiles fully static
+- `npm run preview -- <out.html> <keys> <command...>` plays a binary in a terminal and writes its last frame as HTML,
+  so a design can be checked by screenshot. `tools/` is Node-only tooling (shared with the tests), never compiled
 
 ## Commit messages
 

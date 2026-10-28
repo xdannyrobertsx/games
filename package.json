@@ -10,7 +10,8 @@
     "build": "scriptc build src/wordgame/main.ts -o bin/wordgame --strip && wc -c bin/wordgame",
     "coverage": "scriptc coverage src/wordgame/main.ts --fail-on dynamic",
     "check": "tsc",
-    "test": "node --test \"src/**/*.test.ts\""
+    "test": "node --test \"src/**/*.test.ts\"",
+    "preview": "node tools/preview.ts"
   },
   "dependencies": {
     "scriptc": "^0.4.4"
