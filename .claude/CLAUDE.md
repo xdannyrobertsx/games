@@ -1,8 +1,8 @@
 ## Goal: the smallest binaries we can write in TypeScript
 
 Games are compiled to native executables by scriptc (pre-1.0, experimental).
-Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at ~109 MB),
-so weigh binary size whenever you add code. The wordgame binary is ~500 KB stripped, ~65 KB of it the word lists;
+Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at about 109 MB),
+so weigh binary size whenever you add code. The wordgame binary is about 500 KB stripped, about 65 KB of it the word lists;
 `src/wordgame/main.test.ts` enforces a size budget.
 
 ## scriptc comes first
@@ -11,8 +11,8 @@ Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, whic
 and implements only a subset of Node's APIs natively.
 
 - Use Node APIs (`node:fs`, `process`). `tsconfig.json` loads only Node's types.
-  Some cost far more binary than they look: `node:readline` ~20 KB, `process.stdin.pause()` ~164 KB,
-  an `'uncaughtException'` listener ~16 KB.
+  Some cost far more binary than they look: `node:readline` about 20 KB, `process.stdin.pause()` about 164 KB,
+  an `'uncaughtException'` listener about 16 KB.
   The binary grows in 4 KB pages, so measure a new API with `npm run build` before keeping it.
 - The binary is the source of truth. Node runs code that scriptc can't compile, and unsupported code can
   still build, then throw at runtime. Running `npm run dev` only shows the game works in Node; `npm test` builds
@@ -48,7 +48,7 @@ Short by default; a decision always gets written down. The comment at the code a
 current state; the commit records when and why it changed, so `git log --grep '^Decision:'` is the decision log.
 
 ```
-<area>: <imperative summary, under ~60 chars>
+<area>: <imperative summary, under 60 chars>
 
 <What changed, only what the subject and diff don't make obvious. 1-3 lines, or omit.>
 
