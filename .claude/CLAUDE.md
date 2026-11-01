@@ -62,3 +62,33 @@ Size: <before> -> <after> stripped   (whenever the binary size changes)
 - Wrap the body at 72 columns. No restating the diff, no file lists, no "this commit".
 - One `Decision:` block per decision. A commit with no decision gets no block.
 - Changing a decision: update its code comment in the same commit and add `Supersedes:`.
+
+## Tracking work
+
+GitHub is the project management tool. Work is
+tracked in GitHub Issues
+
+- Start a session with `gh issue list` and pick
+  from open work.
+- Every piece of work has an issue before it
+  starts. If something new comes up mid-task, open
+  an issue for it instead of expanding scope.
+- An issue body says what and why, and ends with
+  `**Done when:**`, naming the observable result
+  (a behavior, a passing check, a merged change).
+- Labels: `priority:high|medium|low`, plus
+  GitHub's defaults (`bug`, `enhancement`, ...)
+  for type. `needs-review` means the work exists
+  and waits on danny's verdict.
+- Work happens on a branch named
+  `<issue>-<short-slug>` (e.g. `12-router-setup`)
+  and lands through a pull request whose
+  description says `Closes #<issue>`, so merging
+  closes the issue.
+- Decisions, findings and progress go in the issue
+  or PR thread, not in ad-hoc notes files. A
+  decision that should govern all future work
+  belongs in this file.
+
+The git remote is named `upstream`, not `origin`.
+
