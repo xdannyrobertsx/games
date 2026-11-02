@@ -2,8 +2,9 @@
 
 Games are compiled to native executables by scriptc (pre-1.0, experimental).
 Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at about 109 MB),
-so weigh binary size whenever you add code. The wordgame binary is about 500 KB stripped, about 65 KB of it the word lists;
-`src/wordgame/main.test.ts` enforces a size budget.
+so weigh binary size whenever you add code. The wordgame binary is 470-500 KB stripped depending on the toolchain, about 65 KB of it the word lists;
+`src/wordgame/main.test.ts` enforces a size budget that ratchets in 16 KB steps: a change that crosses it
+raises it one step in the same commit, with a `Size:` line.
 
 ## scriptc comes first
 

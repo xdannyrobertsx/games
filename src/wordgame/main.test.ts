@@ -7,8 +7,9 @@ import { hasScript, lastFrame, playInTerminal, textOf } from "../../tools/termin
 import { answerFor, localDay } from "./daily.ts";
 
 const BIN = "bin/wordgame";
-// smallest binary is the point of this project, so growth past this should be a deliberate choice
-const SIZE_BUDGET = 512 * 1024;
+// a ratchet: the next 16 KB step above the largest size measured across toolchains (they differ by tens of KB).
+// Any change that crosses it raises it one step in the same commit.
+const SIZE_BUDGET = 31 * 16 * 1024;
 
 function play(secret: string, input: string, tz?: string): string {
   const args: string[] = secret === "" ? [] : [secret];
@@ -31,7 +32,8 @@ before(() => {
 
 describe("wordgame binary", () => {
   test("stays within the size budget", () => {
-    assert.ok(statSync(BIN).size < SIZE_BUDGET);
+    const size: number = statSync(BIN).size;
+    assert.ok(size <= SIZE_BUDGET, `${size} bytes is over the ${SIZE_BUDGET}-byte budget`);
   });
 
   test("solves when the secret is guessed", () => {
