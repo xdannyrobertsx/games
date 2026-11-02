@@ -66,13 +66,19 @@ Size: <before> -> <after> stripped   (whenever the binary size changes)
 ## Tracking work
 
 GitHub is the project management tool. Work is
-tracked in GitHub Issues
+tracked in GitHub Issues, on the `games` project
+board linked to this repo
+(https://github.com/users/xdannyrobertsx/projects/1).
 
 - Start a session with `gh issue list` and pick
   from open work.
 - Every piece of work has an issue before it
   starts. If something new comes up mid-task, open
   an issue for it instead of expanding scope.
+- Create issues with `--project games`; the board
+  doesn't add them on its own. Set an issue's
+  Status to In Progress when work on it starts;
+  closing it (or merging its PR) moves it to Done.
 - An issue body says what and why, and ends with
   `**Done when:**`, naming the observable result
   (a behavior, a passing check, a merged change).
