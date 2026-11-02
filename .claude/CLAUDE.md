@@ -76,10 +76,11 @@ board linked to this repo
 - Every piece of work has an issue before it
   starts. If something new comes up mid-task, open
   an issue for it instead of expanding scope.
-- Create issues with `--project games`; the board
-  doesn't add them on its own. Set an issue's
-  Status to In Progress when work on it starts;
-  closing it (or merging its PR) moves it to Done.
+- The board auto-adds new issues from this repo,
+  so `gh issue create` needs no `--project`. Set
+  an issue's Status to In Progress when work on it
+  starts; closing it (or merging its PR) moves it
+  to Done.
 - An issue body says what and why, and ends with
   `**Done when:**`, naming the observable result
   (a behavior, a passing check, a merged change).
