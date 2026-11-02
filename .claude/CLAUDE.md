@@ -90,5 +90,5 @@ tracked in GitHub Issues
   decision that should govern all future work
   belongs in this file.
 
-The git remote is named `upstream`, not `origin`.
+The git remote is named `origin`.
 
