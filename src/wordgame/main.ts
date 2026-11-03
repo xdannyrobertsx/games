@@ -6,7 +6,7 @@ import { BACKSPACE, ENTER, QUIT, keysIn, newKeyDecoder } from "../tui/keys.ts";
 import type { KeyDecoder } from "../tui/keys.ts";
 import { ENTER_SCREEN, LEAVE_SCREEN, diff, plain, unknownScreen } from "../tui/render.ts";
 import { todaysAnswer } from "./daily.ts";
-import { CODE_A, CODE_Z, WORD_LENGTH, isWord } from "./dictionary.ts";
+import { CODE_A, CODE_Z, WORD_LENGTH, isAnswer } from "./dictionary.ts";
 import { MAX_GUESSES, isOver, newGame, play, rejectionFor } from "./game.ts";
 import type { Game } from "./game.ts";
 import { PALETTE, SMALL_HEIGHT, SMALL_WIDTH, draw, endMessage } from "./screen.ts";
@@ -14,10 +14,11 @@ import { PALETTE, SMALL_HEIGHT, SMALL_WIDTH, draw, endMessage } from "./screen.t
 const PLAYING_HINT: string = "type a word · enter to guess · ctrl+c to quit";
 const OVER_HINT: string = "press any key to exit";
 
-// play the word of the day unless one was given on the command line
+// Play the word of the day unless one was given on the command line. A given word must be one the
+// daily game could pick, so the words-left count always includes it.
 const answer: string = process.argv.length > 2 ? process.argv[2].toLowerCase() : todaysAnswer();
-if (!isWord(answer)) {
-  process.stderr.write("not a " + WORD_LENGTH + "-letter word from the word list: " + answer + "\n");
+if (!isAnswer(answer)) {
+  process.stderr.write("not a " + WORD_LENGTH + "-letter word from the answer list: " + answer + "\n");
   process.exit(1);
 }
 

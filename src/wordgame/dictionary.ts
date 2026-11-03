@@ -32,7 +32,12 @@ export function inList(list: string, word: string): boolean {
 
 // any word the game knows: answers plus the extra accepted guesses
 export function isWord(word: string): boolean {
-  return inList(ANSWERS, word) || inList(GUESSES, word);
+  return isAnswer(word) || inList(GUESSES, word);
+}
+
+// a word the daily game could pick
+export function isAnswer(word: string): boolean {
+  return inList(ANSWERS, word);
 }
 
 export function isLetters(text: string): boolean {

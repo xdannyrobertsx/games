@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { inList, isLetters, isWord, wordAt, wordCount } from "./dictionary.ts";
+import { inList, isAnswer, isLetters, isWord, wordAt, wordCount } from "./dictionary.ts";
 import { ANSWERS, GUESSES } from "./words.ts";
 
 function isSortedWordList(list: string): boolean {
@@ -49,6 +49,16 @@ describe("isWord", () => {
 
   test("rejects a non-word", () => {
     assert.equal(isWord("aaaaa"), false);
+  });
+});
+
+describe("isAnswer", () => {
+  test("accepts an answer", () => {
+    assert.equal(isAnswer("crane"), true);
+  });
+
+  test("rejects an extra guess that is never an answer", () => {
+    assert.equal(isAnswer("zymic"), false);
   });
 });
 

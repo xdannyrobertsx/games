@@ -66,6 +66,8 @@ export function draw(grid: Grid, game: Game, entry: string, message: string, hin
   y += 2;
   board(grid, y, layout, game, entry);
   y += boardHeight(layout) + 1;
+  centered(grid, y, wordsLeft(game), DIM);
+  y += 2;
   keyboard(grid, y, layout, game.keys);
   y += keyboardHeight(layout) + 1;
   centered(grid, y, message, NORMAL);
@@ -77,9 +79,16 @@ export function endMessage(game: Game): string {
   return "Out of guesses. The word was " + game.answer.toUpperCase();
 }
 
-// rows: title, gap, board, gap, keyboard, gap, message, gap, hint
+// Nothing to say before the first guess (the count is the whole list) or once the end message takes over.
+export function wordsLeft(game: Game): string {
+  if (game.guesses.length === 0 || isOver(game)) return "";
+  const count: number = game.candidates.length;
+  return count + (count === 1 ? " word left" : " words left");
+}
+
+// rows: title, gap, board, gap, words left, gap, keyboard, gap, message, gap, hint
 function heightOf(layout: Layout): number {
-  return 2 + boardHeight(layout) + 1 + keyboardHeight(layout) + 1 + 2 + 1;
+  return 2 + boardHeight(layout) + 1 + 2 + keyboardHeight(layout) + 1 + 2 + 1;
 }
 
 function boardHeight(layout: Layout): number {
