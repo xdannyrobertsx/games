@@ -14,7 +14,7 @@
     "preview": "node tools/preview.ts"
   },
   "dependencies": {
-    "scriptc": "^0.4.4"
+    "scriptc": "0.4.5"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
