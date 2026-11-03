@@ -12,11 +12,19 @@ function rows(grid: Grid): string[] {
 }
 
 describe("grid", () => {
-  test("clips text at the edges", () => {
+  // "abcdef" written from one cell left of a 4-wide grid
+  function clipped(): Grid {
     const grid: Grid = newGrid(4, 1);
     text(grid, -1, 0, "abcdef", 1);
-    assert.deepEqual(rows(grid), ["bcde"]);
-    assert.deepEqual([...grid.styles], [1, 1, 1, 1]);
+    return grid;
+  }
+
+  test("clips text at the edges", () => {
+    assert.deepEqual(rows(clipped()), ["bcde"]);
+  });
+
+  test("styles only the cells clipped text lands in", () => {
+    assert.deepEqual([...clipped().styles], [1, 1, 1, 1]);
   });
 
   test("ignores rows outside the grid", () => {
