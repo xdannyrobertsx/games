@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { letterIndex } from "./dictionary.ts";
+import { letterIndex, wordAt, wordCount } from "./dictionary.ts";
 import { MAX_GUESSES, isOver, isSolved, newGame, play, rejectionFor } from "./game.ts";
 import type { Game } from "./game.ts";
 import { CORRECT, score } from "./score.ts";
+import { ANSWERS } from "./words.ts";
 
 function gameAfter(answer: string, guesses: string[]): Game {
   const game: Game = newGame(answer);
@@ -38,6 +39,46 @@ describe("play", () => {
     // E is correct in "those", then only present in "react"
     const game: Game = gameAfter("crane", ["those", "react"]);
     assert.equal(game.keys[letterIndex("e", 0)], CORRECT);
+  });
+});
+
+describe("candidates", () => {
+  const countLeft = (answer: string, guesses: string[]): number => gameAfter(answer, guesses).candidates.length;
+
+  test("start as the whole answer list", () => {
+    assert.equal(newGame("crane").candidates.length, wordCount(ANSWERS));
+  });
+
+  test("always include the answer itself", () => {
+    const game: Game = gameAfter("crane", ["slate", "those"]);
+    assert.ok(game.candidates.some((index: number) => wordAt(ANSWERS, index) === "crane"));
+  });
+
+  test("are the answers that would have scored the same", () => {
+    assert.equal(countLeft("crane", ["slate"]), 28);
+  });
+
+  test("narrow with each guess", () => {
+    assert.ok(countLeft("crane", ["slate", "brace"]) < countLeft("crane", ["slate"]));
+  });
+
+  test("a guess that is the answer leaves only the answer", () => {
+    assert.equal(countLeft("crane", ["crane"]), 1);
+  });
+
+  test("a repeated letter marked absent caps how many the answer has", () => {
+    // "geese" against "crane": two Es absent and one correct, so the answer has exactly one E, at the end
+    assert.equal(countLeft("crane", ["geese"]), 175);
+  });
+
+  test("a letter found twice needs two copies in the answer", () => {
+    // "kebab" against "abbey": one B is correct and the other only present, which pins the answer's B count at two
+    assert.equal(countLeft("abbey", ["kebab"]), 1);
+  });
+
+  test("a letter found three times needs three copies in the answer", () => {
+    // "geese" against "eerie": only words with three Es fit, which a plain has-the-letter filter would miss
+    assert.equal(countLeft("eerie", ["geese"]), 3);
   });
 });
 

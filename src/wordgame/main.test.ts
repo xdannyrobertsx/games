@@ -45,6 +45,14 @@ describe("wordgame binary", () => {
     assert.match(out, /Out of guesses\. The word was CRANE/);
   });
 
+  test("shows how many words are left after a guess", () => {
+    assert.match(play("crane", "slate\n"), /28 words left/);
+  });
+
+  test("says 'word' when one is left", () => {
+    assert.match(play("eerie", "geese\nmelee\n"), /1 word left/);
+  });
+
   test("rejects guesses that aren't five letters", () => {
     assert.match(play("crane", "abc\n"), /need exactly 5 letters \(a-z\)/);
   });
@@ -59,7 +67,12 @@ describe("wordgame binary", () => {
 
   test("says why it refused the secret word", () => {
     const proc = spawnSync(BIN, ["zzzzz"], { input: "", encoding: "utf8" });
-    assert.match(proc.stderr, /not a 5-letter word from the word list: zzzzz/);
+    assert.match(proc.stderr, /not a 5-letter word from the answer list: zzzzz/);
+  });
+
+  test("refuses a secret word the daily game would never pick", () => {
+    // "aahed" is an accepted guess but not an answer
+    assert.equal(spawnSync(BIN, ["aahed"], { input: "" }).status, 1);
   });
 
   describe("in a terminal", { skip: !hasScript && "needs util-linux script" }, () => {
@@ -90,6 +103,14 @@ describe("wordgame binary", () => {
       const frame: string[] = await frameAfter("crane\rxyz", 40);
       assert.ok(frame.some((line) => line.includes("Solved in 1/6!")));
       assert.ok(frame.some((line) => line.includes("press any key to exit")));
+    });
+
+    test("shows the words left mid-game", async () => {
+      assert.ok((await frameAfter("slate\r", 40)).some((line) => line.trim() === "28 words left"));
+    });
+
+    test("drops the words left once solved", async () => {
+      assert.ok(!(await frameAfter("slate\rcrane\r", 40)).some((line) => line.includes("words left")));
     });
 
     test("says why it rejected a word and keeps the letters", async () => {
