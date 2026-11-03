@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { before, describe, test } from "node:test";
 import { hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
+import { LEAVE_SCREEN } from "../tui/render.ts";
 import { answerFor, localDay } from "./daily.ts";
 
 const BIN = "bin/wordgame";
@@ -78,6 +79,7 @@ describe("wordgame binary", () => {
   describe("in a terminal", { skip: !hasScript && "needs util-linux script" }, () => {
     // a tile's letter row, as text: the letters, the width of a tile plus its gap apart
     const row = (frame: string[], letters: string): boolean => frame.some((line) => line.trim() === letters);
+    const shows = (frame: string[], words: string): boolean => frame.some((line) => line.includes(words));
 
     test("shows typed letters in the tiles, with backspace", async () => {
       assert.ok(row(await frameAfter("slx\x7fa", 40), "S      L      A"));
@@ -87,36 +89,45 @@ describe("wordgame binary", () => {
       assert.ok(row(await frameAfter("sla", 24), "S   L   A"));
     });
 
-    test("solves, then leaves the final board on the shell's screen", async () => {
+    test("solves and shows it in the last frame", async () => {
+      assert.ok(shows(await frameAfter("slate\rcrane\r", 40), "Solved in 2/6!"));
+    });
+
+    test("leaves the final board on the shell's screen after the game", async () => {
       const out: string = await playInTerminal([BIN, "crane"], "slate\rcrane\r", COLS, 40);
-      assert.ok(textOf(lastFrame(out, COLS, 40)).some((line) => line.includes("Solved in 2/6!")));
-      assert.match(out.slice(out.indexOf("\x1b[?1049l")), /Solved in 2\/6!/);
+      assert.match(out.slice(out.indexOf(LEAVE_SCREEN)), /Solved in 2\/6!/);
     });
 
     test("reads a pasted CR LF as one Enter", async () => {
-      const frame: string[] = await frameAfter("slate\r\n", 40);
-      assert.ok(row(frame, "S      L      A      T      E"));
-      assert.ok(!frame.some((line) => line.includes("need exactly")));
+      assert.ok(row(await frameAfter("slate\r\n", 40), "S      L      A      T      E"));
+    });
+
+    test("doesn't take the LF of a pasted CR LF as a second Enter", async () => {
+      assert.ok(!shows(await frameAfter("slate\r\n", 40), "need exactly"));
     });
 
     test("shows the end of the game even when more keys came with the last guess", async () => {
-      const frame: string[] = await frameAfter("crane\rxyz", 40);
-      assert.ok(frame.some((line) => line.includes("Solved in 1/6!")));
-      assert.ok(frame.some((line) => line.includes("press any key to exit")));
+      assert.ok(shows(await frameAfter("crane\rxyz", 40), "Solved in 1/6!"));
+    });
+
+    test("waits for a key to exit even when more keys came with the last guess", async () => {
+      assert.ok(shows(await frameAfter("crane\rxyz", 40), "press any key to exit"));
     });
 
     test("shows the words left mid-game", async () => {
-      assert.ok((await frameAfter("slate\r", 40)).some((line) => line.trim() === "28 words left"));
+      assert.ok(row(await frameAfter("slate\r", 40), "28 words left"));
     });
 
     test("drops the words left once solved", async () => {
-      assert.ok(!(await frameAfter("slate\rcrane\r", 40)).some((line) => line.includes("words left")));
+      assert.ok(!shows(await frameAfter("slate\rcrane\r", 40), "words left"));
     });
 
-    test("says why it rejected a word and keeps the letters", async () => {
-      const frame: string[] = await frameAfter("aaaaa\r", 40);
-      assert.ok(frame.some((line) => line.includes("AAAAA is not in the word list")));
-      assert.ok(row(frame, "A      A      A      A      A"));
+    test("says why it rejected a word", async () => {
+      assert.ok(shows(await frameAfter("aaaaa\r", 40), "AAAAA is not in the word list"));
+    });
+
+    test("keeps the letters of a rejected word", async () => {
+      assert.ok(row(await frameAfter("aaaaa\r", 40), "A      A      A      A      A"));
     });
   });
 
