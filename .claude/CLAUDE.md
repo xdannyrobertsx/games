@@ -29,6 +29,8 @@ and implements only a subset of Node's APIs natively.
 - `scriptc run` does not pass command-line arguments to the program; build and run `bin/wordgame` instead.
 - Prerequisites: clang (scriptc links with it) and Node 24+ (scriptc's install script runs under Node).
 - scriptc changes quickly. When something seems off, check https://scriptc.dev/llms.txt before assuming.
+- scriptc is pinned to an exact version in `package.json`, because a release can move the binary size with no
+  game code changed. Upgrade it on purpose, in its own commit with a `Size:` line.
 
 ## Node is the tooling
 
