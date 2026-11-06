@@ -6,6 +6,14 @@ so weigh binary size whenever you add code. The wordgame binary is 470-500 KB st
 `src/wordgame/main.test.ts` enforces a size budget that ratchets in 16 KB steps: a change that crosses it
 raises it one step in the same commit, with a `Size:` line.
 
+## Choosing what to work on
+
+When there is room to choose (which issue, which technique, how far to take a measurement), favor what you
+find most interesting, checked against what an expert engineer would also find interesting. Where the two meet
+is the default. Interesting means a real question with a measurable answer: what a technique costs in binary
+size or buys in speed, whether a clever approach earns its place over a plain one. It does not mean novelty for
+its own sake. Say which way a choice leaned and why, so it can be redirected.
+
 ## scriptc comes first
 
 Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, which embeds no JavaScript engine
