@@ -1,8 +1,16 @@
-## Goal: the smallest binaries we can write in TypeScript
+## Goal: a love letter to JavaScript
 
-Games are compiled to native executables by scriptc (pre-1.0, experimental).
-Small binaries are the reason for TypeScript-plus-scriptc over Rust or `bun build --compile` (measured once at about 109 MB),
-so weigh binary size whenever you add code. The wordgame binary is 470-500 KB stripped depending on the toolchain, about 65 KB of it the word lists;
+These games show that JavaScript, which started as the web page's language, can express a game's logic anywhere,
+starting with the terminal. They are written in TypeScript and compiled to native executables by scriptc
+(pre-1.0, experimental). Ideas from web development should carry over and stay visible: `src/tui/render.ts` diffs
+each frame against the screen the way React reconciles the DOM, layouts switch at a height breakpoint like a media
+query, and input arrives as events that update state and trigger a redraw. Reach for the idiomatic JavaScript way
+to express an idea first. Where it and scriptc pull apart (a callback that falls to the dynamic tier, an API that
+costs 20 KB), that is a finding worth recording in the issue, not only a workaround.
+
+Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
+`bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
+The wordgame binary is 470-500 KB stripped depending on the toolchain, about 65 KB of it the word lists;
 `src/wordgame/main.test.ts` enforces a size budget that ratchets in 16 KB steps: a change that crosses it
 raises it one step in the same commit, with a `Size:` line.
 
@@ -10,9 +18,9 @@ raises it one step in the same commit, with a `Size:` line.
 
 When there is room to choose (which issue, which technique, how far to take a measurement), favor what you
 find most interesting, checked against what an expert engineer would also find interesting. Where the two meet
-is the default. Interesting means a real question with a measurable answer: what a technique costs in binary
-size or buys in speed, whether a clever approach earns its place over a plain one. It does not mean novelty for
-its own sake. Say which way a choice leaned and why, so it can be redirected.
+is the default. Interesting means a real question with a measurable answer: how naturally JavaScript expresses
+an idea, what a technique costs in binary size or buys in speed, whether a clever approach earns its place over a
+plain one. It does not mean novelty for its own sake. Say which way a choice leaned and why, so it can be redirected.
 
 ## scriptc comes first
 
