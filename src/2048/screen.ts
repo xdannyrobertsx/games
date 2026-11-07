@@ -57,7 +57,6 @@ export const SMALL_WIDTH: number = boardWidth(SMALL) + 4;
 export const SMALL_HEIGHT: number = heightOf(SMALL);
 
 export const PLAYING_HINT: string = "arrow keys to slide · ctrl+c to quit";
-export const OVER_HINT: string = "press any key to exit";
 
 export function draw(grid: Grid, game: Game, hint: string): void {
   const layout: Layout = grid.height >= heightOf(LARGE) ? LARGE : SMALL;

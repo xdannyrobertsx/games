@@ -1,7 +1,7 @@
 // 2048 in the terminal. usage: 2048 [seed]
 // In a terminal, the arrow keys slide the tiles. With piped input the same key bytes are read from
 // stdin, and the board is printed after each chunk, so a test can replay a game exactly.
-import { runInTerminal } from "../tui/app.ts";
+import { OVER_HINT, runInTerminal } from "../tui/app.ts";
 import { newGrid } from "../tui/grid.ts";
 import type { Grid } from "../tui/grid.ts";
 import { keysIn, newKeyDecoder } from "../tui/keys.ts";
@@ -9,7 +9,7 @@ import type { KeyDecoder, KeyEvent } from "../tui/keys.ts";
 import { plain } from "../tui/render.ts";
 import { isOver, move, newGame } from "./game.ts";
 import type { Direction, Game } from "./game.ts";
-import { OVER_HINT, PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen.ts";
+import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen.ts";
 
 // A fresh game each time unless a seed was given on the command line. parseInt, not Number():
 // scriptc 0.4.5 runs Number(text) in its dynamic tier.
