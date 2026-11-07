@@ -1,6 +1,6 @@
 // Terminal Wordle. usage: wordgame [secret-word]
 // In a terminal, letters are typed straight into the tiles; with piped input, each line is a guess.
-import { runInTerminal } from "../tui/app.ts";
+import { OVER_HINT, runInTerminal } from "../tui/app.ts";
 import { newGrid } from "../tui/grid.ts";
 import type { Grid } from "../tui/grid.ts";
 import type { KeyEvent } from "../tui/keys.ts";
@@ -12,7 +12,6 @@ import type { Game } from "./game.ts";
 import { PALETTE, SMALL_HEIGHT, SMALL_WIDTH, draw, endMessage } from "./screen.ts";
 
 const PLAYING_HINT: string = "type a word · enter to guess · ctrl+c to quit";
-const OVER_HINT: string = "press any key to exit";
 
 // Play the word of the day unless one was given on the command line. A given word must be one the
 // daily game could pick, so the words-left count always includes it.

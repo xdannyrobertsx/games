@@ -7,6 +7,9 @@ import { isQuit, keysIn, newKeyDecoder } from "./keys.ts";
 import type { KeyDecoder, KeyEvent } from "./keys.ts";
 import { ENTER_SCREEN, LEAVE_SCREEN, diff, unknownScreen } from "./render.ts";
 
+// the hint for a game that is over: runInTerminal exits on the next keypress
+export const OVER_HINT: string = "press any key to exit";
+
 export type App = {
   palette: string[];
   draw: (grid: Grid) => void;
