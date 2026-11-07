@@ -58,6 +58,18 @@ describe("keysIn", () => {
     assert.deepEqual(keys("a\x1b", "[A", "b"), ["a", "ArrowUp", "b"]);
   });
 
+  test("reads an arrow split inside its parameters", () => {
+    assert.deepEqual(keys("\x1b[1;", "5C"), ["ArrowRight"]);
+  });
+
+  test("reads an arrow pressed after a lone Esc", () => {
+    assert.deepEqual(keys("\x1b", "\x1b[A"), ["ArrowUp"]);
+  });
+
+  test("reads a control key that cuts an unfinished sequence short", () => {
+    assert.deepEqual(keys("\x1b[", "\x03"), ["Ctrl+c"]);
+  });
+
   test("drops a lone Esc", () => {
     assert.deepEqual(keys("\x1b"), []);
   });
