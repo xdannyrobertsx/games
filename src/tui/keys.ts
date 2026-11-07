@@ -1,16 +1,21 @@
-// Decoding the bytes stdin sends in raw mode. A printable ASCII key is its character code;
-// the special keys games use are negative, and anything else (Esc, arrows, function keys, Alt+key)
-// is dropped. One chunk can hold several keys, as when text is pasted, and a slow link can split
-// an escape sequence across chunks, so the decoder keeps its place between chunks.
+// Decoding the bytes stdin sends in raw mode into key events shaped like the browser's KeyboardEvent:
+// `key` holds the same names ("a", "Enter", "Backspace", "ArrowUp"), so a game's input handling reads
+// like a keydown handler. Only the part of KeyboardEvent a terminal can report is here.
+// One chunk can hold several keys, as when text is pasted, and a slow link can split an escape
+// sequence across chunks, so the decoder keeps its place between chunks. Esc on its own, function
+// keys and Alt+key are dropped: a lone Esc looks like the start of a split sequence.
 
-export const ENTER: number = -1;
-export const BACKSPACE: number = -2;
-// Ctrl+C or Ctrl+D. Esc isn't one: on its own it looks like the start of a split sequence.
-export const QUIT: number = -3;
+export type KeyEvent = { key: string; ctrlKey: boolean };
 
 const ESC: number = 27;
 const CR: number = 13;
 const LF: number = 10;
+const TAB: number = 9;
+// Ctrl+H sends the same byte some terminals send for Backspace, so it can only mean Backspace
+const CTRL_H: number = 8;
+const DELETE: number = 127;
+// Ctrl+A to Ctrl+Z send 1 to 26; adding this gives the letter's code
+const CTRL_TO_LETTER: number = 96;
 
 // where a decoder is between chunks
 const BETWEEN_KEYS: number = 0;
@@ -19,14 +24,19 @@ const AFTER_ESC: number = 1;
 const IN_SEQUENCE: number = 2;
 const AFTER_CR: number = 3;
 
+// The final bytes A to D end the arrow keys' sequences, in normal and application cursor mode alike.
+// A modifier (Ctrl+Up is "ESC [1;5A") still reads as the plain arrow.
+const ARROWS: string[] = ["ArrowUp", "ArrowDown", "ArrowRight", "ArrowLeft"];
+const FINAL_A: number = 65;
+
 export type KeyDecoder = { state: number };
 
 export function newKeyDecoder(): KeyDecoder {
   return { state: BETWEEN_KEYS };
 }
 
-export function keysIn(decoder: KeyDecoder, chunk: Buffer): number[] {
-  const keys: number[] = [];
+export function keysIn(decoder: KeyDecoder, chunk: Buffer): KeyEvent[] {
+  const keys: KeyEvent[] = [];
   for (let i = 0; i < chunk.length; i++) {
     const byte: number = chunk[i];
     const state: number = decoder.state;
@@ -35,17 +45,29 @@ export function keysIn(decoder: KeyDecoder, chunk: Buffer): number[] {
       // anything but a CSI or SS3 introducer is a one-byte sequence (Alt+key)
       if (byte === 91 || byte === 79) decoder.state = IN_SEQUENCE;
     } else if (state === IN_SEQUENCE) {
+      const arrow: number = byte - FINAL_A;
       if (byte < 64 || byte > 126) decoder.state = IN_SEQUENCE;
+      else if (arrow >= 0 && arrow < ARROWS.length) keys.push(plain(ARROWS[arrow]));
     } else if (byte === CR) {
-      keys.push(ENTER);
+      keys.push(plain("Enter"));
       decoder.state = AFTER_CR;
     } else if (byte === LF) {
       // CR LF, as pasted text can have it, is one Enter
-      if (state !== AFTER_CR) keys.push(ENTER);
+      if (state !== AFTER_CR) keys.push(plain("Enter"));
     } else if (byte === ESC) decoder.state = AFTER_ESC;
-    else if (byte === 127 || byte === 8) keys.push(BACKSPACE);
-    else if (byte === 3 || byte === 4) keys.push(QUIT);
-    else if (byte >= 32 && byte < 127) keys.push(byte);
+    else if (byte === DELETE || byte === CTRL_H) keys.push(plain("Backspace"));
+    else if (byte === TAB) keys.push(plain("Tab"));
+    else if (byte >= 1 && byte <= 26) keys.push({ key: String.fromCharCode(byte + CTRL_TO_LETTER), ctrlKey: true });
+    else if (byte >= 32 && byte < 127) keys.push(plain(String.fromCharCode(byte)));
   }
   return keys;
+}
+
+// Ctrl+C or Ctrl+D: raw mode turns off the terminal's own handling of both, so the game has to.
+export function isQuit(event: KeyEvent): boolean {
+  return event.ctrlKey && (event.key === "c" || event.key === "d");
+}
+
+function plain(key: string): KeyEvent {
+  return { key, ctrlKey: false };
 }
