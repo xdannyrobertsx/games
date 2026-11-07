@@ -42,9 +42,13 @@ export function keysIn(decoder: KeyDecoder, chunk: Buffer): KeyEvent[] {
     const state: number = decoder.state;
     decoder.state = BETWEEN_KEYS;
     if (state === AFTER_ESC) {
-      // anything but a CSI or SS3 introducer is a one-byte sequence (Alt+key)
-      if (byte === 91 || byte === 79) decoder.state = IN_SEQUENCE;
-    } else if (state === IN_SEQUENCE) {
+      // Another Esc starts a sequence of its own, so an arrow pressed after a lone Esc still
+      // counts. Anything but a CSI or SS3 introducer is a one-byte sequence (Alt+key).
+      if (byte === ESC) decoder.state = AFTER_ESC;
+      else if (byte === 91 || byte === 79) decoder.state = IN_SEQUENCE;
+    } else if (state === IN_SEQUENCE && byte >= 32) {
+      // A control byte can't be part of a sequence, so it ends an unfinished one and is read as a
+      // key below: Ctrl+C still quits after a stray Alt+[.
       const arrow: number = byte - FINAL_A;
       if (byte < 64 || byte > 126) decoder.state = IN_SEQUENCE;
       else if (arrow >= 0 && arrow < ARROWS.length) keys.push(plain(ARROWS[arrow]));
