@@ -52,8 +52,12 @@ type Layout = { tileWidth: number; tileHeight: number; columnGap: number };
 const LARGE: Layout = { tileWidth: 8, tileHeight: 5, columnGap: 2 };
 const SMALL: Layout = { tileWidth: 6, tileHeight: 3, columnGap: 1 };
 
-// the small layout with a margin, for output that isn't a terminal
-export const SMALL_WIDTH: number = boardWidth(SMALL) + 4;
+// no 4x4 game can score more (the most is under 4 million)
+const MOST_SCORE: number = 9999999;
+
+// the small layout with a margin, for output that isn't a terminal, and wide enough for the end
+// message at any score, or a high score would lose its first and last characters
+export const SMALL_WIDTH: number = Math.max(boardWidth(SMALL) + 4, overMessage(MOST_SCORE).length);
 export const SMALL_HEIGHT: number = heightOf(SMALL);
 
 export const PLAYING_HINT: string = "arrow keys to slide · ctrl+c to quit";
@@ -70,9 +74,13 @@ export function draw(grid: Grid, game: Game, hint: string): void {
 }
 
 export function message(game: Game): string {
-  if (isOver(game)) return "No moves left. Final score " + game.score;
+  if (isOver(game)) return overMessage(game.score);
   if (game.won) return "You made " + GOAL + "! Keep going";
   return "";
+}
+
+function overMessage(score: number): string {
+  return "No moves left. Final score " + score;
 }
 
 // rows: title, gap, board, gap, message, gap, hint
