@@ -28,7 +28,7 @@ async function frameAfter(keys: string, rows: number): Promise<string[]> {
 }
 
 before(() => {
-  execFileSync("npm", ["run", "build", "--silent"], { stdio: "ignore" });
+  execFileSync("npm", ["run", "build", "--silent", "--", "wordgame"], { stdio: "ignore" });
 });
 
 describe("wordgame binary", () => {

@@ -6,9 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node src/wordgame/main.ts",
-    "build": "scriptc build src/wordgame/main.ts -o bin/wordgame --strip && wc -c bin/wordgame",
-    "coverage": "scriptc coverage src/wordgame/main.ts --fail-on dynamic",
+    "dev": "node tools/games.ts dev",
+    "build": "node tools/games.ts build",
+    "coverage": "node tools/games.ts coverage",
     "check": "tsc",
     "test": "node --test \"src/**/*.test.ts\"",
     "preview": "node tools/preview.ts"
