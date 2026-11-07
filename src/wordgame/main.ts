@@ -2,11 +2,11 @@
 // In a terminal, letters are typed straight into the tiles; with piped input, each line is a guess.
 import { clear, newGrid } from "../tui/grid.ts";
 import type { Grid } from "../tui/grid.ts";
-import { BACKSPACE, ENTER, QUIT, keysIn, newKeyDecoder } from "../tui/keys.ts";
-import type { KeyDecoder } from "../tui/keys.ts";
+import { isQuit, keysIn, newKeyDecoder } from "../tui/keys.ts";
+import type { KeyDecoder, KeyEvent } from "../tui/keys.ts";
 import { ENTER_SCREEN, LEAVE_SCREEN, diff, plain, unknownScreen } from "../tui/render.ts";
 import { todaysAnswer } from "./daily.ts";
-import { CODE_A, CODE_Z, WORD_LENGTH, isAnswer } from "./dictionary.ts";
+import { WORD_LENGTH, isAnswer, isLetters } from "./dictionary.ts";
 import { MAX_GUESSES, isOver, newGame, play, rejectionFor } from "./game.ts";
 import type { Game } from "./game.ts";
 import { PALETTE, SMALL_HEIGHT, SMALL_WIDTH, draw, endMessage } from "./screen.ts";
@@ -67,10 +67,10 @@ function playInTerminal(): void {
     process.exit(0);
   }
 
-  function press(key: number): void {
-    if (key === QUIT) quit();
-    else if (key === BACKSPACE) entry = entry.slice(0, -1);
-    else if (key === ENTER) {
+  function press(event: KeyEvent): void {
+    if (isQuit(event)) quit();
+    else if (event.key === "Backspace") entry = entry.slice(0, -1);
+    else if (event.key === "Enter") {
       const rejection: string = rejectionFor(entry);
       if (rejection !== "") {
         message = rejection;
@@ -79,9 +79,8 @@ function playInTerminal(): void {
       play(game, entry);
       entry = "";
       message = isOver(game) ? endMessage(game) : "";
-    } else if (isLetterKey(key) && entry.length < WORD_LENGTH) {
-      // setting bit 5 lowercases an ASCII letter
-      entry += String.fromCharCode(key | 32);
+    } else if (isLetterKey(event) && entry.length < WORD_LENGTH) {
+      entry += event.key.toLowerCase();
       message = "";
     }
   }
@@ -156,7 +155,6 @@ function frameText(message: string, hint: string): string {
   return plain(grid, PALETTE);
 }
 
-function isLetterKey(key: number): boolean {
-  const lower: number = key | 32;
-  return key > 0 && lower >= CODE_A && lower <= CODE_Z;
+function isLetterKey(event: KeyEvent): boolean {
+  return !event.ctrlKey && event.key.length === 1 && isLetters(event.key.toLowerCase());
 }
