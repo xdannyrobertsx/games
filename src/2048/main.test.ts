@@ -88,6 +88,10 @@ describe("2048 binary", () => {
     assert.equal(play(["soon"], "").status, 1);
   });
 
+  test("refuses a seed that only starts with a number", () => {
+    assert.equal(play(["1.5"], "").status, 1);
+  });
+
   test("says why it refused the seed", () => {
     assert.match(play(["soon"], "").stderr, /the seed must be a whole number: soon/);
   });
