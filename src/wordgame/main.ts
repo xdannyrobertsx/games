@@ -1,10 +1,10 @@
 // Terminal Wordle. usage: wordgame [secret-word]
 // In a terminal, letters are typed straight into the tiles; with piped input, each line is a guess.
-import { clear, newGrid } from "../tui/grid.ts";
+import { runInTerminal } from "../tui/app.ts";
+import { newGrid } from "../tui/grid.ts";
 import type { Grid } from "../tui/grid.ts";
-import { isQuit, keysIn, newKeyDecoder } from "../tui/keys.ts";
-import type { KeyDecoder, KeyEvent } from "../tui/keys.ts";
-import { ENTER_SCREEN, LEAVE_SCREEN, diff, plain, unknownScreen } from "../tui/render.ts";
+import type { KeyEvent } from "../tui/keys.ts";
+import { plain } from "../tui/render.ts";
 import { todaysAnswer } from "./daily.ts";
 import { WORD_LENGTH, isAnswer, isLetters } from "./dictionary.ts";
 import { MAX_GUESSES, isOver, newGame, play, rejectionFor } from "./game.ts";
@@ -30,46 +30,9 @@ else playLines();
 function playInTerminal(): void {
   let entry: string = "";
   let message: string = firstMessage;
-  let frame: Grid = newGrid(process.stdout.columns, process.stdout.rows);
-  let screen: Grid = unknownScreen(frame.width, frame.height);
 
-  function redraw(): void {
-    clear(frame);
-    draw(frame, game, entry, message, isOver(game) ? OVER_HINT : PLAYING_HINT);
-    const out: string = diff(screen, frame, PALETTE);
-    if (out !== "") process.stdout.write(out);
-  }
-
-  const decoder: KeyDecoder = newKeyDecoder();
-
-  // gives the shell its screen and terminal settings back
-  function restore(): void {
-    process.stdout.write(LEAVE_SCREEN);
-    process.stdin.setRawMode(false);
-  }
-
-  // Runs work and gives the terminal back if it throws, then lets the error crash the game as
-  // usual. Cheaper than an 'uncaughtException' listener, which cost about 16 KB of binary.
-  function guarded(work: () => void): void {
-    let isDone: boolean = false;
-    try {
-      work();
-      isDone = true;
-    } finally {
-      if (!isDone) restore();
-    }
-  }
-
-  // leaves the final board on the shell's screen when the game was played out
-  function quit(): void {
-    restore();
-    if (isOver(game)) process.stdout.write(frameText(endMessage(game), ""));
-    process.exit(0);
-  }
-
-  function press(event: KeyEvent): void {
-    if (isQuit(event)) quit();
-    else if (event.key === "Backspace") entry = entry.slice(0, -1);
+  function keydown(event: KeyEvent): void {
+    if (event.key === "Backspace") entry = entry.slice(0, -1);
     else if (event.key === "Enter") {
       const rejection: string = rejectionFor(entry);
       if (rejection !== "") {
@@ -85,37 +48,14 @@ function playInTerminal(): void {
     }
   }
 
-  process.stdin.setRawMode(true);
-  process.stdout.write(ENTER_SCREEN);
-  process.stdin.on("data", (chunk: Buffer) => {
-    // Once the game is over, the next keypress exits. Keys that came in with the last guess don't
-    // count, or the final frame would never be drawn.
-    if (isOver(game)) quit();
-    guarded(() => {
-      for (const key of keysIn(decoder, chunk)) {
-        press(key);
-        if (isOver(game)) break;
-      }
-      redraw();
-    });
+  runInTerminal({
+    palette: PALETTE,
+    draw: (grid: Grid): void => draw(grid, game, entry, message, isOver(game) ? OVER_HINT : PLAYING_HINT),
+    keydown,
+    isOver: (): boolean => isOver(game),
+    // the final board stays on the shell's screen
+    farewell: (): string => frameText(endMessage(game), ""),
   });
-  process.on("SIGWINCH", () => {
-    guarded(() => {
-      frame = newGrid(process.stdout.columns, process.stdout.rows);
-      screen = unknownScreen(frame.width, frame.height);
-      redraw();
-    });
-  });
-  // a closed terminal or a kill must not leave the shell in raw mode on the alternate screen
-  process.on("SIGTERM", () => {
-    restore();
-    process.exit(143);
-  });
-  process.on("SIGHUP", () => {
-    restore();
-    process.exit(129);
-  });
-  guarded(redraw);
 }
 
 // Splits stdin into lines itself: readline cost about 20 KB of binary for this alone.
