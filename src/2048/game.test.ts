@@ -131,13 +131,15 @@ describe("isOver", () => {
     assert.equal(isOver(gameWith(ONE_TILE)), false);
   });
 
+  // An 8 matches none of STUCK's 2s and 4s, so each of these boards has exactly one equal pair.
   test("a full board with equal neighbors in a row isn't over", () => {
-    assert.equal(isOver(gameWith([2, 2, ...STUCK.slice(2)])), false);
+    assert.equal(isOver(gameWith([8, 8, ...STUCK.slice(2)])), false);
   });
 
   test("a full board with equal neighbors in a column isn't over", () => {
     const cells: number[] = [...STUCK];
-    cells[4] = cells[0];
+    cells[0] = 8;
+    cells[4] = 8;
     assert.equal(isOver(gameWith(cells)), false);
   });
 

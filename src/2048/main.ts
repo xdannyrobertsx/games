@@ -29,7 +29,7 @@ if (process.stdin.isTTY === true && process.stdout.isTTY === true) {
     keydown,
     isOver: (): boolean => isOver(game),
     // the final board stays on the shell's screen
-    farewell: (): string => frameText(),
+    farewell: frameText,
   });
 } else playPiped();
 
