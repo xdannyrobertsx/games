@@ -4,30 +4,17 @@
 // and day N plays entry N of the shuffled list (wrapping once every answer has played, ~6.3 years).
 // - Why shuffle at all: walking the sorted list in order would make tomorrow's word obvious.
 //   A shuffle (instead of hashing each day to an index) also means no answer repeats until all have been played.
-// - Why mulberry32: it's a few lines of 32-bit integer math (Math.imul, >>>), so it adds almost nothing to the binary,
-//   needs no dependency (the seedrandom package would be an untyped npm dependency for scriptc), and gives the
-//   same sequence under Node and the scriptc binary; main.test.ts checks that they agree.
+// - Why mulberry32: see src/common/random.ts. It gives the same sequence under Node and the scriptc binary;
+//   main.test.ts checks that they agree.
 // - Not for security: anyone with the source can compute any day's word. It only has to look unpredictable to players.
-// - Changing SEED, ANSWERS, or this algorithm reassigns every day's word.
+// - Changing SEED, ANSWERS, or mulberry32 reassigns every day's word.
+import { mulberry32 } from "../common/random.ts";
 import { wordAt, wordCount } from "./dictionary.ts";
 import { ANSWERS } from "./words.ts";
 
 const SEED: number = 0x5eed2026;
 const MS_PER_MINUTE: number = 60 * 1000;
 const MS_PER_DAY: number = 24 * 60 * MS_PER_MINUTE;
-const UINT32_RANGE: number = 4294967296;
-
-// mulberry32: returns a function yielding uniform floats in [0, 1)
-function mulberry32(seed: number): () => number {
-  let state: number = seed >>> 0;
-  return (): number => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t: number = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / UINT32_RANGE;
-  };
-}
 
 // Fisher-Yates: a seeded permutation of 0..count-1
 function shuffledIndexes(count: number, seed: number): number[] {
