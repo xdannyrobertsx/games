@@ -1,9 +1,9 @@
 // Building, checking and running the games by name. A game is a directory in src/ with a main.ts,
 // so adding one needs no change here or in package.json.
-// usage: node tools/games.ts build [game...]      stripped binaries in bin/, with their sizes
-//        node tools/games.ts coverage [game...]   fails unless each compiles fully static
-//        node tools/games.ts dev <game> [args...] plays one in Node
-// With no games named, build and coverage take every game.
+// usage: npm run build -- [game...]       stripped binaries in bin/, with their sizes
+//        npm run coverage -- [game...]    fails unless each compiles fully static
+//        npm run dev -- <game> [args...]  plays one in Node
+// With no games named, build and coverage take every game. npm puts the pinned scriptc on the PATH.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, statSync } from "node:fs";
 
@@ -17,10 +17,10 @@ else if (command === "coverage") forEachGame(rest, coverage);
 else if (command === "dev") dev(rest);
 else fail("usage: node tools/games.ts build|coverage [game...] | dev <game> [args...]");
 
-function forEachGame(names: string[], run: (game: string) => void): void {
+function forEachGame(names: string[], action: (game: string) => void): void {
   const games: string[] = names.length === 0 ? GAMES : names;
   games.forEach(checkGame);
-  games.forEach(run);
+  games.forEach(action);
 }
 
 function build(game: string): void {
@@ -42,10 +42,12 @@ function checkGame(game: string): void {
   if (!GAMES.includes(game)) fail(`no game named ${game}; the games are ${GAMES.join(", ")}`);
 }
 
-// runs a command on this terminal and stops at the first failure, passing its status on
+// Runs a command on this terminal and stops at the first failure, passing its status on. A command
+// that can't start says why: run outside npm, scriptc isn't on the PATH.
 function run(file: string, args: string[]): void {
-  const status: number | null = spawnSync(file, args, { stdio: "inherit" }).status;
-  if (status !== 0) process.exit(status ?? 1);
+  const result = spawnSync(file, args, { stdio: "inherit" });
+  if (result.error !== undefined) fail(`${file}: ${result.error.message} (run it through npm run)`);
+  if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
 function fail(message: string): never {
