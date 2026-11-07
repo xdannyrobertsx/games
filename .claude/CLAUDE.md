@@ -11,8 +11,8 @@ costs 20 KB), that is a finding worth recording in the issue, not only a workaro
 Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
 `bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
 The wordgame binary is 470-500 KB stripped depending on the toolchain, about 65 KB of it the word lists;
-`src/wordgame/main.test.ts` enforces a size budget that ratchets in 16 KB steps: a change that crosses it
-raises it one step in the same commit, with a `Size:` line.
+2048 is about 380 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 16 KB steps:
+a change that crosses it raises it one step in the same commit, with a `Size:` line.
 
 ## Choosing what to work on
 
@@ -38,11 +38,16 @@ and implements only a subset of Node's APIs natively.
   `npm run coverage` fails if likely-hot code does (SC6101).
 - Unsupported: `eval` and `new Function` (throw `EvalError`), `WeakRef`, `FinalizationRegistry` callbacks,
   changing class prototypes, object-to-primitive `==`.
+- Idioms that compile but fall to the dynamic tier, measured on 0.4.5 (`npm run coverage` passes them unless hot):
+  a method call on a tuple type, even `.join`, cost about 148 KB, so type such values as `number[]`;
+  an arrow or nested function passed to an array method (`.map`, `.some`, `.filter`) costs about 4 KB through
+  an adapter, while a top-level function passed the same way stays native; `Number(text)` is dynamic, `parseInt` is not.
+  `scriptc coverage <file> --explain-dynamic` names each one.
 - No npm dependencies by default. If one is worth it, it needs type declarations, a clean
   `npm run coverage`, a test against the binary, and a look at the size change.
 - `src/wordgame/words.ts` is generated (see its header): packed, sorted strings rather than arrays, so the lists cost one byte per letter.
   Don't hand-edit it, and don't convert it to `string[]` without measuring the size.
-- `scriptc run` does not pass command-line arguments to the program; build and run `bin/wordgame` instead.
+- `scriptc run` does not pass command-line arguments to the program; build and run `bin/<game>` instead.
 - Prerequisites: clang (scriptc links with it) and Node 24+ (scriptc's install script runs under Node).
 - scriptc changes quickly. When something seems off, check https://scriptc.dev/llms.txt before assuming.
 - scriptc is pinned to an exact version in `package.json`, because a release can move the binary size with no
@@ -55,9 +60,12 @@ Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package man
 - Node runs `.ts` files directly by stripping types, so use only erasable syntax: no enums, namespaces,
   or constructor parameter properties. `tsc` enforces this (`erasableSyntaxOnly`).
 - `npm install`, `npm run <script>`, `npx <package> <command>`
-- `npm test` runs `node:test` tests (it builds the binary first)
+- `npm test` runs `node:test` tests (each game's binary test builds that game first)
 - `npm run check` type checks game code and tests with `tsc`
-- `npm run build` builds a stripped binary to `bin/` and prints its size; `npm run coverage` checks it compiles fully static
+- A game is any `src/<game>/` with a `main.ts`; `src/tui/` and `src/common/` hold what games share.
+  `npm run build` builds each game's stripped binary to `bin/` and prints its size, and `npm run coverage` checks
+  each compiles fully static; both take game names to do fewer (`npm run build -- 2048`).
+  `npm run dev -- <game> [args]` plays one in Node
 - `npm run preview -- <out.html> <keys> <command...>` plays a binary in a terminal and writes its last frame as HTML,
   so a design can be checked by screenshot. `tools/` is Node-only tooling (shared with the tests), never compiled
 
@@ -77,7 +85,7 @@ Supersedes: <short sha> <subject>   (only when replacing an earlier decision)
 Size: <before> -> <after> stripped   (whenever the binary size changes)
 ```
 
-- `area` is a game directory (`wordgame`) or `tooling`, `docs`.
+- `area` is a directory in `src/` (`wordgame`, `2048`, `tui`, `common`) or `tooling`, `docs`.
 - Wrap the body at 72 columns. No restating the diff, no file lists, no "this commit".
 - One `Decision:` block per decision. A commit with no decision gets no block.
 - Changing a decision: update its code comment in the same commit and add `Supersedes:`.

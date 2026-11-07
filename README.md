@@ -15,19 +15,24 @@ the fun part is that ideas from web development carry over.
 the screen is redrawn the way React updates a page: the game describes the whole frame,
 and the renderer diffs it against what's already showing and writes only the cells that changed.
 the board picks a big or small layout from the terminal's height, like a media query.
-keypresses arrive as events: they update the game's state, then the screen redraws.
+keypresses arrive as events with the browser's own key names, like `"ArrowUp"`: they update the game's state,
+then the screen redraws.
 if you came to programming through the web, the code should feel familiar.
 
 TypeScript is JavaScript with types: Node strips them to run the code, and scriptc uses them to compile it to native code.
 small binaries are the constraint that keeps this honest. the wordgame binary is about 480 KB
-(65 KB of that is the word lists), against about 109 MB from `bun build --compile`.
+(65 KB of that is the word lists) and 2048 about 380 KB, against about 109 MB from `bun build --compile`.
 writing a game in JavaScript shouldn't mean shipping a hundred megabytes.
 
 ## the games
 
-currently, there's a wordle clone in `src/wordgame/`.
-it uses the original Wordle word lists, and the word of the day changes at local midnight.
-see `src/wordgame/daily.ts` for how it's picked.
+- **wordgame**, in `src/wordgame/`: a wordle clone. it uses the original Wordle word lists,
+  and the word of the day changes at local midnight. see `src/wordgame/daily.ts` for how it's picked.
+- **2048**, in `src/2048/`: slide the tiles with the arrow keys, and equal tiles merge.
+  `bin/2048 <seed>` replays the same game every time.
+
+each game is a directory in `src/` with a `main.ts`. what they share lives in `src/tui/`
+(drawing, keys, and running in the terminal) and `src/common/`.
 
 ## prerequisites
 
@@ -37,11 +42,13 @@ see `src/wordgame/daily.ts` for how it's picked.
 ## usage
 
 - `npm install`
-- `npm run dev` plays the game in Node
-- `npm run build` builds a stripped binary to `bin/wordgame` and prints its size
-- `npm test` runs the tests. it rebuilds the binary and plays it end to end, and fails if it outgrows its size budget
-- `npm run coverage` fails unless the game compiles fully to native code
+- `npm run dev -- <game>` plays a game in Node, e.g. `npm run dev -- 2048`
+- `npm run build` builds a stripped binary for each game in `bin/` and prints the sizes
+- `npm test` runs the tests. it rebuilds each binary and plays it end to end, and fails if one outgrows its size budget
+- `npm run coverage` fails unless every game compiles fully to native code
 - `npm run check` type checks
+
+`build` and `coverage` take game names too, to do just those: `npm run build -- 2048`.
 
 Node runs the TypeScript directly, so game code sticks to syntax Node can strip (no enums or namespaces).
 the binary is what counts, though: scriptc supports only part of Node's APIs,
