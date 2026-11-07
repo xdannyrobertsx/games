@@ -95,8 +95,8 @@ function linesToward(direction: Direction): number[][] {
   return lines;
 }
 
-// A top-level function, not an arrow: scriptc 0.4.5 compiles an arrow or a nested function passed to an
-// array method through its dynamic tier, about 4 KB each; a top-level function stays native.
+// A top-level function, not an arrow: here scriptc 0.4.5 wraps the arrow in an adapter that runs in its
+// dynamic tier. It costs no binary, but it would be the only dynamic code in either game.
 function isGoal(value: number): boolean {
   return value >= GOAL;
 }

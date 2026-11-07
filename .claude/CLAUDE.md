@@ -30,7 +30,8 @@ and implements only a subset of Node's APIs natively.
 - Use Node APIs (`node:fs`, `process`). `tsconfig.json` loads only Node's types.
   Some cost far more binary than they look: `node:readline` about 20 KB, `process.stdin.pause()` about 164 KB,
   an `'uncaughtException'` listener about 16 KB.
-  The binary grows in 4 KB pages, so measure a new API with `npm run build` before keeping it.
+  Stripped size moves in 8-byte steps, but one new API can pull in tens of KB of runtime,
+  so measure it with `npm run build` before keeping it.
 - The binary is the source of truth. Node runs code that scriptc can't compile, and unsupported code can
   still build, then throw at runtime. Running `npm run dev` only shows the game works in Node; `npm test` builds
   and exercises the real binary.
@@ -38,11 +39,14 @@ and implements only a subset of Node's APIs natively.
   `npm run coverage` fails if likely-hot code does (SC6101).
 - Unsupported: `eval` and `new Function` (throw `EvalError`), `WeakRef`, `FinalizationRegistry` callbacks,
   changing class prototypes, object-to-primitive `==`.
-- Idioms that compile but fall to the dynamic tier, measured on 0.4.5 (`npm run coverage` passes them unless hot):
-  a method call on a tuple type, even `.join`, cost about 148 KB, so type such values as `number[]`;
-  an arrow or nested function passed to an array method (`.map`, `.some`, `.filter`) costs about 4 KB through
-  an adapter, while a top-level function passed the same way stays native; `Number(text)` is dynamic, `parseInt` is not.
-  `scriptc coverage <file> --explain-dynamic` names each one.
+- Idiom costs, measured on 0.4.5 (#28). A minimal program pays for runtime a game has usually linked already,
+  so measure in the game itself: `Number(process.argv[2])` costs 156 KB alone and 896 bytes in 2048.
+  A method call on a tuple type, even `.join`, falls to the dynamic tier (about 148 KB in a game), so type such
+  values as `number[]`. `Number()` on a `process.argv` element is dynamic where `parseInt` is not.
+  An arrow passed to an array method costs the same bytes as a top-level function, but inside a game scriptc can
+  wrap it in a dynamic adapter (it did for 2048's `.some`). Holding `process.stdout` in a variable costs about 210 KB.
+  `npm run coverage` passes dynamic code unless it's hot; `scriptc coverage <file> --explain-dynamic` names each
+  piece, and its `in dynamic tier` line counts them even when the headline says 100% static.
 - No npm dependencies by default. If one is worth it, it needs type declarations, a clean
   `npm run coverage`, a test against the binary, and a look at the size change.
 - `src/wordgame/words.ts` is generated (see its header): packed, sorted strings rather than arrays, so the lists cost one byte per letter.
