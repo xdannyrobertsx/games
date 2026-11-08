@@ -2,7 +2,7 @@
 name: clean-code-conventions
 description: Use when planning or thinking about what good, clean, and efficient code looks like at a high level
 metadata:
-  version: "0.1"
+  version: "0.2"
 ---
 
 Code is clean if it can be understood easily – by everyone on the team. Clean
@@ -104,6 +104,16 @@ maintainability.
 3. Fast.
 4. Independent.
 5. Repeatable.
+6. Fail when the code is wrong. Break the code once on purpose. If the test
+   stays green, it proves nothing.
+7. Avoid trivial passes. Don't assert on values a mock returns, put asserts in
+   loops that can run zero times, or test only with 0, [] or None.
+8. Test outside the valid inputs. Code given bad input should fail loudly,
+   not return a filler like 0, null or "".
+9. Assert intent, not current behavior. Read the asserts as a spec. They should
+   say what the code is meant to do, not copy whatever it does today.
+10. Agree on tests before the implementation. Review test names and asserts
+    before the code that makes them pass.
 
 ## Code smells
 
