@@ -106,6 +106,21 @@ board linked to this repo
 - Every piece of work has an issue before it
   starts. If something new comes up mid-task, open
   an issue for it instead of expanding scope.
+- Issues hold what isn't committed to yet: game
+  ideas and bugs. `openspec/` holds the plan for
+  work that has been picked up.
+- Work that changes what a game does goes through
+  an OpenSpec change, bugs included. On the issue's
+  branch: `/openspec-propose` (the proposal links
+  the issue), danny reviews the plan,
+  `/openspec-apply-change`, then
+  `/openspec-archive-change` before merging, so the
+  code, plan and specs land in one pull request.
+- Work that changes no game behavior (size budgets,
+  docs, tooling) goes straight to a pull request.
+- Specs grow only through changes. Don't write
+  specs for existing games up front: their tests
+  already pin that behavior.
 - The board auto-adds new issues from this repo,
   so `gh issue create` needs no `--project`. Set
   an issue's Status to In Progress when work on it
@@ -123,10 +138,13 @@ board linked to this repo
   and lands through a pull request whose
   description says `Closes #<issue>`, so merging
   closes the issue.
-- Decisions, findings and progress go in the issue
-  or PR thread, not in ad-hoc notes files. A
-  decision that should govern all future work
-  belongs in this file.
+- While an OpenSpec change is open, its options
+  and measurements go in the change's `design.md`,
+  and the choice that lasts goes in a commit's
+  `Decision:` line. Other decisions, findings and
+  progress go in the issue or PR thread, not in
+  ad-hoc notes files. A decision that should govern
+  all future work belongs in this file.
 
 The git remote is named `origin`.
 
