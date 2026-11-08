@@ -1,4 +1,5 @@
 // 2048's rules, with no terminal I/O.
+import { zeros } from "../common/arrays.ts";
 import { mulberry32 } from "../common/random.ts";
 
 export const SIZE: number = 4;
@@ -20,8 +21,7 @@ export type Game = {
 export type Slid = { tiles: number[]; points: number };
 
 export function newGame(seed: number): Game {
-  const game: Game = { cells: [], score: 0, won: false, random: mulberry32(seed) };
-  for (let i = 0; i < SIZE * SIZE; i++) game.cells.push(0);
+  const game: Game = { cells: zeros(SIZE * SIZE), score: 0, won: false, random: mulberry32(seed) };
   spawn(game);
   spawn(game);
   return game;

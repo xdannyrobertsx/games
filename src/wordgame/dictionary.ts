@@ -52,9 +52,3 @@ export function isLetters(text: string): boolean {
 export function letterIndex(word: string, position: number): number {
   return word.charCodeAt(position) - CODE_A;
 }
-
-export function zeros(length: number): number[] {
-  const values: number[] = [];
-  for (let i = 0; i < length; i++) values.push(0);
-  return values;
-}

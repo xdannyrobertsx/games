@@ -1,5 +1,6 @@
 // Game state and rules, with no terminal I/O.
-import { ALPHABET_SIZE, WORD_LENGTH, isLetters, isWord, letterIndex, wordAt, wordCount, zeros } from "./dictionary.ts";
+import { ALPHABET_SIZE, WORD_LENGTH, isLetters, isWord, letterIndex, wordAt, wordCount } from "./dictionary.ts";
+import { zeros } from "../common/arrays.ts";
 import { score } from "./score.ts";
 import { ANSWERS } from "./words.ts";
 

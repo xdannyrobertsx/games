@@ -1,5 +1,6 @@
 // Scoring a guess against the answer.
-import { ALPHABET_SIZE, WORD_LENGTH, letterIndex, zeros } from "./dictionary.ts";
+import { ALPHABET_SIZE, WORD_LENGTH, letterIndex } from "./dictionary.ts";
+import { zeros } from "../common/arrays.ts";
 
 // One scale for tiles and keyboard keys. Higher means more is known, so a key keeps the highest mark it has seen.
 export const UNKNOWN: number = 0;
