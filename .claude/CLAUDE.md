@@ -108,7 +108,13 @@ board linked to this repo
   an issue for it instead of expanding scope.
 - Issues hold what isn't committed to yet: game
   ideas and bugs. `openspec/` holds the plan for
-  work that has been picked up.
+  work that has been picked up. Call what's in
+  Issues ideas: a proposal here means an OpenSpec
+  `proposal.md`.
+- Picking up an issue leaves it open and as
+  written. Once a change exists, its specs are
+  authoritative, so correct anything stale there
+  and not in the issue.
 - Work that changes what a game does goes through
   an OpenSpec change, bugs included. On the issue's
   branch: `/openspec-propose` (the proposal links
@@ -129,6 +135,9 @@ board linked to this repo
 - An issue body says what and why, and ends with
   `**Done when:**`, naming the observable result
   (a behavior, a passing check, a merged change).
+  Keep it thin: the problem and the outcome.
+  Algorithms, file layout and test lists belong in
+  the OpenSpec change.
 - Labels: `priority:high|medium|low`, plus
   GitHub's defaults (`bug`, `enhancement`, ...)
   for type. `needs-review` means the work exists
