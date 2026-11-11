@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { before, describe, test } from "node:test";
-import { hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
+import { endOfPiped, hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
 import { LEAVE_SCREEN } from "../tui/render.ts";
 import { answerFor, localDay } from "./daily.ts";
 
@@ -44,6 +44,20 @@ describe("wordgame binary", () => {
   test("reveals the word after six misses", () => {
     const out = play("crane", "slate\n".repeat(6));
     assert.match(out, /Out of guesses\. The word was CRANE/);
+  });
+
+  test("ignores lines that follow the last guess", () => {
+    assert.equal(play("crane", "crane\nslate\n"), play("crane", "crane\n"));
+  });
+
+  // spawnSync closes stdin, which ends the game anyway; a game fed by a program that stays open must still end
+  test("exits once the game is over even while stdin stays open", async () => {
+    assert.equal(await endOfPiped([BIN, "crane"], "crane\n", false), 0);
+  });
+
+  // 141 is how a shell reports a program that SIGPIPE ended
+  test("stops playing once nobody reads its output", async () => {
+    assert.equal(await endOfPiped([BIN, "crane"], "abc\n", true), 141);
   });
 
   test("shows how many words are left after a guess", () => {

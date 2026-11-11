@@ -79,6 +79,9 @@ function playLines(): void {
     if (isOver(game)) process.stdin.pause();
   }
 
+  // scriptc 0.4.11 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
+  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
+  process.on("SIGPIPE", () => process.exit(141));
   show(firstMessage);
   process.stdin.on("data", (chunk: Buffer) => {
     const lines: string[] = (pending + chunk.toString("utf8")).split("\n");

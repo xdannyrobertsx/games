@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { statSync } from "node:fs";
 import { before, describe, test } from "node:test";
-import { hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
+import { endOfPiped, hasScript, lastFrame, playInTerminal, textOf } from "../../tools/terminal.ts";
 import { newGrid } from "../tui/grid.ts";
 import type { Grid } from "../tui/grid.ts";
 import { plain } from "../tui/render.ts";
@@ -15,8 +15,8 @@ import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen
 
 const BIN = "bin/2048";
 // A ratchet: the next 64 KB step above the largest size expected across toolchains. clang 18 builds
-// 444552 bytes and clang 23 built 29 KB more than it on scriptc 0.4.5 (#30). The step is wide so that
-// only a real slip trips it, like the 150 KB of a call that falls to scriptc's dynamic tier.
+// about 445 KB and clang 23 built 29 KB more than it on scriptc 0.4.5 (#30). The step is wide so that
+// only a real slip trips it, like the 174 KB of a method call that falls to scriptc's dynamic tier.
 // Any change that crosses it raises it one step in the same commit.
 const SIZE_BUDGET = 8 * 64 * 1024;
 
@@ -80,6 +80,16 @@ describe("2048 binary", () => {
 
   test("exits cleanly once the game is over", () => {
     assert.equal(play(["1"], CYCLES).status, 0);
+  });
+
+  // spawnSync closes stdin, which ends the game anyway; a game fed by a program that stays open must still end
+  test("exits once the game is over even while stdin stays open", async () => {
+    assert.equal(await endOfPiped([BIN, "1"], CYCLES, false), 0);
+  });
+
+  // 141 is how a shell reports a program that SIGPIPE ended
+  test("stops playing once nobody reads its output", async () => {
+    assert.equal(await endOfPiped([BIN, "1"], "x", true), 141);
   });
 
   test("ignores keys that aren't arrows", () => {

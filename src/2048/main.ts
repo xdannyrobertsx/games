@@ -48,6 +48,9 @@ function directionOf(key: string): Direction | null {
 
 function playPiped(): void {
   const decoder: KeyDecoder = newKeyDecoder();
+  // scriptc 0.4.11 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
+  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
+  process.on("SIGPIPE", () => process.exit(141));
   process.stdout.write(frameText());
   process.stdin.on("data", (chunk: Buffer) => {
     for (const event of keysIn(decoder, chunk)) {
