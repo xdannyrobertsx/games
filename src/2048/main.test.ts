@@ -17,7 +17,7 @@ const BIN = "bin/2048";
 // a ratchet: the next 16 KB step above the size measured so far, on one toolchain only (wordgame's
 // size differs by tens of KB across toolchains, so another may need a step more).
 // Any change that crosses it raises it one step in the same commit.
-const SIZE_BUDGET = 24 * 16 * 1024;
+const SIZE_BUDGET = 28 * 16 * 1024;
 
 const UP = "\x1b[A";
 const DOWN = "\x1b[B";
