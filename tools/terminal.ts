@@ -1,5 +1,6 @@
 // Playing a game binary in a real terminal and reading back what it showed. Shared by the
-// end-to-end tests (as text) and preview.ts (as HTML). Runs in Node only; no game imports it.
+// end-to-end tests (as text) and preview.ts (as HTML). The tests also use it to play a binary on
+// pipes they keep hold of. Runs in Node only; no game imports it.
 import { spawn, spawnSync } from "node:child_process";
 
 export type Rgb = [number, number, number];
@@ -66,6 +67,34 @@ export async function playInTerminal(argv: string[], keys: string, cols: number,
 // one shell word, whatever the argument holds
 function quoted(argument: string): string {
   return "'" + argument.replace(/'/g, "'\\''") + "'";
+}
+
+// Runs argv on pipes that stay open, for the endings spawnSync can't show: it closes stdin after its
+// input, which ends a game whether or not the game would have stopped by itself. Here stdin stays
+// open after the input. With isReaderGone, stdout's only reader also leaves after the first frame
+// and the input keeps coming, so the game's next frame has nowhere to go.
+// Resolves with the exit status, or null if the game played on and had to be killed.
+export function endOfPiped(argv: string[], input: string, isReaderGone: boolean): Promise<number | null> {
+  const child = spawn(argv[0], argv.slice(1), { stdio: ["pipe", "pipe", "inherit"] });
+  let repeating: NodeJS.Timeout | undefined;
+  // a game that has exited no longer reads; the write that finds out must not fail the test
+  child.stdin.on("error", () => {});
+  child.stdin.write(input);
+  child.stdout.once("data", () => {
+    // a game that exited already (a refused argument, say) has no next frame to wait for
+    if (!isReaderGone || child.exitCode !== null || child.signalCode !== null) return;
+    child.stdout.destroy();
+    repeating = setInterval(() => child.stdin.write(input), 10);
+  });
+  const timeout: NodeJS.Timeout = setTimeout(() => child.kill("SIGKILL"), TIMEOUT_MS);
+  return new Promise((resolve) => {
+    child.on("exit", (status: number | null) => {
+      clearTimeout(timeout);
+      clearInterval(repeating);
+      child.stdin.destroy();
+      resolve(status);
+    });
+  });
 }
 
 // What the alternate screen showed when the game left it. Understands the sequences src/tui
