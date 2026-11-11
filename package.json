@@ -14,7 +14,7 @@
     "preview": "node tools/preview.ts"
   },
   "dependencies": {
-    "scriptc": "0.4.5"
+    "scriptc": "0.4.11"
   },
   "devDependencies": {
     "@fission-ai/openspec": "1.16.1",

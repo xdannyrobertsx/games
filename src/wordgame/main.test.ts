@@ -10,7 +10,7 @@ import { answerFor, localDay } from "./daily.ts";
 const BIN = "bin/wordgame";
 // a ratchet: the next 16 KB step above the largest size measured across toolchains (they differ by tens of KB).
 // Any change that crosses it raises it one step in the same commit.
-const SIZE_BUDGET = 31 * 16 * 1024;
+const SIZE_BUDGET = 33 * 16 * 1024;
 
 function play(secret: string, input: string, tz?: string): string {
   const args: string[] = secret === "" ? [] : [secret];
