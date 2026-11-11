@@ -12,7 +12,7 @@ Small binaries are the constraint that keeps this fair, not the purpose: a JavaS
 `bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
 The wordgame binary is about 540 KB stripped (tens of KB more or less on another toolchain), about 65 KB of it
 the word lists; 2048 is about 445 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 64 KB steps,
-wide enough to ignore toolchains and small scriptc releases and narrow enough to catch a slip into the dynamic tier:
+wide enough to ignore toolchains and small scriptc releases and narrow enough to catch a method call that falls to the dynamic tier:
 a change that crosses it raises it one step in the same commit. Any change in size gets a `Size:` line.
 
 ## Choosing what to work on
@@ -110,7 +110,7 @@ board linked to this repo
   an issue for it instead of expanding scope.
 - Issues hold what isn't committed to yet: game
   ideas and bugs. `openspec/` holds the plan for
-  work that has been picked up. Call what's in
+  picked-up work that needs one. Call what's in
   Issues ideas: a proposal here means an OpenSpec
   `proposal.md`.
 - Picking up an issue leaves it open and as
