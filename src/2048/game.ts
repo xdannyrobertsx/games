@@ -42,7 +42,7 @@ export function move(game: Game, direction: Direction): boolean {
     game.score += slid.points;
   }
   if (!isChanged) return false;
-  if (game.cells.some(isGoal)) game.won = true;
+  if (game.cells.some((value: number): boolean => value >= GOAL)) game.won = true;
   spawn(game);
   return true;
 }
@@ -93,12 +93,6 @@ function linesToward(direction: Direction): number[][] {
     else lines.push(line(last * SIZE + n, -SIZE));
   }
   return lines;
-}
-
-// A top-level function, not an arrow: here scriptc 0.4.5 wraps the arrow in an adapter that runs in its
-// dynamic tier. It costs no binary, but it would be the only dynamic code in either game.
-function isGoal(value: number): boolean {
-  return value >= GOAL;
 }
 
 function line(start: number, step: number): number[] {

@@ -13,8 +13,8 @@ const EMPTY: number = 3;
 // a 2 is the first tile color, a 4 the second, and so on; the last color serves every bigger tile
 const FIRST_TILE: number = 5;
 
-// red, green, blue. An array, not a [number, number, number] tuple: scriptc 0.4.5 sends a method
-// call on a tuple (even .join) to its dynamic tier, which cost about 148 KB of binary.
+// red, green, blue. An array, not a [number, number, number] tuple: scriptc 0.4.11 sends a method
+// call on a tuple (even .join) to its dynamic tier, which cost about 174 KB of binary.
 type Rgb = number[];
 const EMPTY_COLOR: Rgb = [58, 58, 60];
 // The classic 2048 colors, light to warm to gold. The first two are pale, so their numbers are dark.

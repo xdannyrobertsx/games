@@ -57,7 +57,7 @@ function playInTerminal(): void {
   });
 }
 
-// Splits stdin into lines itself: readline cost about 20 KB of binary for this alone.
+// Splits stdin into lines itself: readline cost about 11 KB of binary for this alone.
 // A last line without a newline is never played; an 'end' listener for it cost 4 KB.
 function playLines(): void {
   let pending: string = "";
@@ -75,15 +75,17 @@ function playLines(): void {
     }
     play(game, word);
     show(isOver(game) ? endMessage(game) : "");
-    // exit rather than stop reading: process.stdin.pause() cost about 164 KB of binary
-    if (isOver(game)) process.exit(0);
+    // with nothing left to read, the process ends by itself
+    if (isOver(game)) process.stdin.pause();
   }
 
   show(firstMessage);
   process.stdin.on("data", (chunk: Buffer) => {
     const lines: string[] = (pending + chunk.toString("utf8")).split("\n");
     pending = lines.pop() ?? "";
-    for (const line of lines) guess(line);
+    for (const line of lines) {
+      if (!isOver(game)) guess(line);
+    }
   });
 }
 
