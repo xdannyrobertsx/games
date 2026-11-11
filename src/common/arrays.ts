@@ -1,7 +1,7 @@
 // Array helpers that more than one game uses.
 
-// Array.from with a mapping arrow: as small as a push loop and fully static under scriptc 0.4.5,
-// where new Array(length).fill(0) adds 4 KB to each game (#29).
+// Array.from with a mapping arrow, the idiomatic form: fully static under scriptc 0.4.11, where a push
+// loop would save 4 KB in wordgame and nothing in 2048 (#34).
 export function zeros(length: number): number[] {
   return Array.from({ length }, (): number => 0);
 }
