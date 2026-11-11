@@ -11,8 +11,9 @@ costs 20 KB), that is a finding worth recording in the issue, not only a workaro
 Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
 `bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
 The wordgame binary is about 540 KB stripped (tens of KB more or less on another toolchain), about 65 KB of it
-the word lists; 2048 is about 445 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 16 KB steps:
-a change that crosses it raises it one step in the same commit, with a `Size:` line.
+the word lists; 2048 is about 445 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 64 KB steps,
+wide enough to ignore toolchains and small scriptc releases and narrow enough to catch a slip into the dynamic tier:
+a change that crosses it raises it one step in the same commit. Any change in size gets a `Size:` line.
 
 ## Choosing what to work on
 
@@ -116,15 +117,18 @@ board linked to this repo
   written. Once a change exists, its specs are
   authoritative, so correct anything stale there
   and not in the issue.
-- Work that changes what a game does goes through
-  an OpenSpec change, bugs included. On the issue's
+- A new game, or a feature whose design has real
+  options to weigh, goes through an OpenSpec
+  change. On the issue's
   branch: `/openspec-propose` (the proposal links
   the issue), danny reviews the plan,
   `/openspec-apply-change`, then
   `/openspec-archive-change` before merging, so the
   code, plan and specs land in one pull request.
-- Work that changes no game behavior (size budgets,
-  docs, tooling) goes straight to a pull request.
+- Everything else (bugs, small changes to a game,
+  size budgets, docs, tooling) goes straight to a
+  pull request: the issue and a commit's
+  `Decision:` line hold what a spec would.
 - Specs grow only through changes. Don't write
   specs for existing games up front: their tests
   already pin that behavior.
