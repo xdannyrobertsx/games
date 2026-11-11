@@ -14,10 +14,11 @@ import type { Direction, Game } from "./game.ts";
 import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen.ts";
 
 const BIN = "bin/2048";
-// a ratchet: the next 16 KB step above the size measured so far, on one toolchain only (wordgame's
-// size differs by tens of KB across toolchains, so another may need a step more).
+// A ratchet: the next 64 KB step above the largest size expected across toolchains. clang 18 builds
+// 444552 bytes and clang 23 built 29 KB more than it on scriptc 0.4.5 (#30). The step is wide so that
+// only a real slip trips it, like the 150 KB of a call that falls to scriptc's dynamic tier.
 // Any change that crosses it raises it one step in the same commit.
-const SIZE_BUDGET = 28 * 16 * 1024;
+const SIZE_BUDGET = 8 * 64 * 1024;
 
 const UP = "\x1b[A";
 const DOWN = "\x1b[B";

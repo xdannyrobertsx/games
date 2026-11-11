@@ -8,9 +8,9 @@ import { LEAVE_SCREEN } from "../tui/render.ts";
 import { answerFor, localDay } from "./daily.ts";
 
 const BIN = "bin/wordgame";
-// a ratchet: the next 16 KB step above the largest size measured across toolchains (they differ by tens of KB).
+// a ratchet: the next 64 KB step above the largest size expected across toolchains (see 2048's main.test.ts).
 // Any change that crosses it raises it one step in the same commit.
-const SIZE_BUDGET = 33 * 16 * 1024;
+const SIZE_BUDGET = 9 * 64 * 1024;
 
 function play(secret: string, input: string, tz?: string): string {
   const args: string[] = secret === "" ? [] : [secret];
