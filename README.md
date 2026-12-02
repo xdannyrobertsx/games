@@ -20,8 +20,8 @@ then the screen redraws.
 if you came to programming through the web, the code should feel familiar.
 
 TypeScript is JavaScript with types: Node strips them to run the code, and scriptc uses them to compile it to native code.
-small binaries are the constraint that keeps this honest. the wordgame binary is about 540 KB
-(65 KB of that is the word lists) and 2048 about 445 KB, against about 109 MB from `bun build --compile`.
+small binaries are the constraint that keeps this honest. the wordgame binary is about 600 KB
+(65 KB of that is the word lists) and 2048 about 510 KB, against about 109 MB from `bun build --compile`.
 writing a game in JavaScript shouldn't mean shipping a hundred megabytes.
 
 ## the games

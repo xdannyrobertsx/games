@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-02T03:03:13Z'
 id: decision-11
 title: Don't play a final piped line that lacks a newline
 date: '2026-12-02T02:35:48Z'
@@ -7,7 +8,7 @@ status: accepted
 ## Context
 
 <!-- SECTION:CONTEXT:BEGIN -->
-Hand-split piped input only plays complete lines. Playing a trailing partial line needs an 'end' listener, which cost 4 KB.
+Hand-split piped input only plays complete lines. Playing a trailing partial line needs an 'end' listener, which cost 4 KB on scriptc 0.4.5. It cost 640 bytes on 0.4.11 and 664 on 0.4.17 (TASK-2), so the reason is gone; DRAFT-9 proposes playing the line.
 
 First recorded in commit c92b039.
 <!-- SECTION:CONTEXT:END -->

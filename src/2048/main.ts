@@ -12,7 +12,7 @@ import type { Direction, Game } from "./game.ts";
 import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen.ts";
 
 // A fresh game each time unless a seed was given on the command line. parseInt, not Number():
-// scriptc 0.4.11 runs Number(text) in its dynamic tier. parseInt stops at the first character that
+// scriptc 0.4.17 runs Number(text) in its dynamic tier. parseInt stops at the first character that
 // isn't a digit ("1.5" and "1e3" read as 1), so a given seed must also read back as typed.
 const isSeeded: boolean = process.argv.length > 2;
 const seed: number = isSeeded ? parseInt(process.argv[2], 10) : Date.now();
@@ -48,7 +48,7 @@ function directionOf(key: string): Direction | null {
 
 function playPiped(): void {
   const decoder: KeyDecoder = newKeyDecoder();
-  // scriptc 0.4.11 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
+  // scriptc 0.4.17 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
   // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
   process.on("SIGPIPE", () => process.exit(141));
   process.stdout.write(frameText());

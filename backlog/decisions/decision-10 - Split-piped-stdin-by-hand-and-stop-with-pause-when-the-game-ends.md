@@ -1,5 +1,5 @@
 ---
-updated_date: '2026-12-02T02:36:10Z'
+updated_date: '2026-12-02T03:03:12Z'
 id: decision-10
 title: Split piped stdin by hand and stop with pause() when the game ends
 date: '2026-12-02T02:35:47Z'
@@ -8,7 +8,7 @@ status: accepted
 ## Context
 
 <!-- SECTION:CONTEXT:BEGIN -->
-Piped games read stdin line by line. On scriptc 0.4.5 readline cost about 20 KB and `process.stdin.pause()` about 164 KB, so games split lines by hand and called `process.exit(0)`. On 0.4.11 `pause()` costs 48 bytes in 2048; readline still costs about 11 KB.
+Piped games read stdin line by line. On scriptc 0.4.5 readline cost about 20 KB and `process.stdin.pause()` about 164 KB, so games split lines by hand and called `process.exit(0)`. On 0.4.11 `pause()` cost 48 bytes in 2048 and readline about 11 KB. On 0.4.17 (TASK-2) `pause()` costs 24 bytes of text and data in 2048, and readline about 13 KB in wordgame.
 
 First recorded in commits c92b039, c79f082.
 <!-- SECTION:CONTEXT:END -->
