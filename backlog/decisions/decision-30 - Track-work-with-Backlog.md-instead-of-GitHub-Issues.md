@@ -1,4 +1,5 @@
 ---
+updated_date: '2026-12-02T02:45:42Z'
 id: decision-30
 title: Track work with Backlog.md instead of GitHub Issues
 date: '2026-12-02T02:37:20Z'
@@ -21,7 +22,7 @@ Track work with Backlog.md: tasks, drafts and decision records as Markdown under
 ## Consequences
 
 <!-- SECTION:CONSEQUENCES:BEGIN -->
-Loses `Closes #N`, the GitHub project board and its auto-add. Revisit if: the backlog stops being read at session start, or more people contribute and need notifications.
+Loses `Closes #N`, the GitHub project board (now closed) and its auto-add. GitHub Issues stays open as the bug board for other people: an outside report worth keeping becomes a draft that links it, and the issue closes with a pointer. Revisit if: the backlog stops being read at session start, or outside reports outgrow being copied into drafts by hand.
 <!-- SECTION:CONSEQUENCES:END -->
 
 ## Alternatives

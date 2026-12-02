@@ -113,6 +113,9 @@ versioned with the code and committed with the work they describe (`auto_commit`
   board.
 - Drafts hold what isn't committed to yet: game ideas and bugs. Picking one up promotes it to a task
   (`npx backlog draft promote <id>`).
+- GitHub Issues stays open as the bug board for other people; the project's own work isn't tracked there.
+  Start a session with `gh issue list` too. Turn a new issue worth keeping into a draft that links it (`--ref`),
+  and close the issue with a comment naming the draft.
 - Every piece of work has a task before it starts. If something new comes up mid-task, add a draft for it
   instead of expanding scope.
 - A task's description says what and why; its acceptance criteria name the observable result (a behavior, a

@@ -4,7 +4,7 @@ title: Track work with Backlog.md instead of GitHub Issues
 status: Needs Review
 assignee: []
 created_date: '2026-12-02T02:37:29Z'
-updated_date: '2026-12-02T02:42:06Z'
+updated_date: '2026-12-02T02:45:43Z'
 labels: []
 dependencies: []
 references:
@@ -32,6 +32,8 @@ Ideas and bugs lived in GitHub Issues, outside the repo: they did not version wi
 
 <!-- SECTION:NOTES:BEGIN -->
 Open GitHub issues #4, #17-#23, #36, #37 moved to DRAFT-1..DRAFT-10 and closed on GitHub as not planned with a pointer comment; #38 closed pointing here. Bodies updated where facts had changed: issue refs between drafts now use draft IDs, #16 is noted as done, mulberry32 is noted as already shared, 'Decision: block' became 'record a decision', and the stale 164 KB pause() figure is gone.
+
+After review: danny closed the project board and kept GitHub Issues as a bug board for other people. CLAUDE.md now says to check gh issue list at session start and turn reports into drafts; decision-30's consequences say the same. AC #1's 'no longer mentions GitHub Issues' holds for the project's own work.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
