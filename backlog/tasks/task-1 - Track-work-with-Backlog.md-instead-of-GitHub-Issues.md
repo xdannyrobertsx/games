@@ -1,7 +1,7 @@
 ---
 id: TASK-1
 title: Track work with Backlog.md instead of GitHub Issues
-status: Needs Review
+status: Done
 assignee: []
 created_date: '2026-12-02T02:37:29Z'
 updated_date: '2026-12-02T02:45:43Z'
