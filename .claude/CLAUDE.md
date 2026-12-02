@@ -6,7 +6,7 @@ starting with the terminal. They are written in TypeScript and compiled to nativ
 each frame against the screen the way React reconciles the DOM, layouts switch at a height breakpoint like a media
 query, and input arrives as events that update state and trigger a redraw. Reach for the idiomatic JavaScript way
 to express an idea first. Where it and scriptc pull apart (a callback that falls to the dynamic tier, an API that
-costs 20 KB), that is a finding worth recording in the issue, not only a workaround.
+costs 20 KB), that is a finding worth recording in the task, not only a workaround.
 
 Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
 `bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
@@ -17,7 +17,7 @@ a change that crosses it raises it one step in the same commit. Any change in si
 
 ## Choosing what to work on
 
-When there is room to choose (which issue, which technique, how far to take a measurement), favor what you
+When there is room to choose (which task, which technique, how far to take a measurement), favor what you
 find most interesting, checked against what an expert engineer would also find interesting. Where the two meet
 is the default. Interesting means a real question with a measurable answer: how naturally JavaScript expresses
 an idea, what a technique costs in binary size or buys in speed, whether a clever approach earns its place over a
@@ -77,88 +77,73 @@ Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package man
 
 ## Commit messages
 
-Short by default; a decision always gets written down. The comment at the code a decision governs holds its
-current state; the commit records when and why it changed, so `git log --grep '^Decision:'` is the decision log.
+Short by default; a decision always gets written down, as a Backlog decision record (see Tracking work) added in
+the same commit as the code it governs. The comment at that code holds the decision's current state and names its
+record (`decision-12`); the commit's `Decision:` line ties the record to when it changed.
 
 ```
 <area>: <imperative summary, under 60 chars>
 
 <What changed, only what the subject and diff don't make obvious. 1-3 lines, or omit.>
 
-Decision: <the choice, and why, in a sentence or two; name the rejected alternative if there was a real one>.
-Revisit if: <the condition that would change it>.
-Supersedes: <short sha> <subject>   (only when replacing an earlier decision)
+Decision: decision-<n> <title>   (one line per record this commit adds or supersedes)
 Size: <before> -> <after> stripped   (whenever the binary size changes)
 ```
 
 - `area` is a directory in `src/` (`wordgame`, `2048`, `tui`, `common`) or `tooling`, `docs`.
 - Wrap the body at 72 columns. No restating the diff, no file lists, no "this commit".
-- One `Decision:` block per decision. A commit with no decision gets no block.
-- Changing a decision: update its code comment in the same commit and add `Supersedes:`.
+- A commit with no decision gets no `Decision:` line.
+- Create a record with `npx backlog decision create "<the choice>" -s accepted`, filling `--context` (why it came
+  up), `--decision` (the choice and why), `--alternatives` (the rejected one, if there was a real one) and
+  `--consequences` (starting with `Revisit if:`). Decisions 1-29 were carried over from commit messages; older
+  commits still hold their reasoning in `Decision:` paragraphs.
+- Changing a decision: create the new record, mark the old one with
+  `npx backlog decision edit decision-<old> --superseded-by decision-<new> -s superseded`, and update the code
+  comment in the same commit.
 
 ## Tracking work
 
-GitHub is the project management tool. Work is
-tracked in GitHub Issues, on the `games` project
-board linked to this repo
-(https://github.com/users/xdannyrobertsx/projects/1).
+Backlog.md is the project management tool: tasks, drafts and decision records are Markdown files under `backlog/`,
+versioned with the code and committed with the work they describe (`auto_commit` is off).
 
-- Start a session with `gh issue list` and pick
-  from open work.
-- Every piece of work has an issue before it
-  starts. If something new comes up mid-task, open
-  an issue for it instead of expanding scope.
-- Issues hold what isn't committed to yet: game
-  ideas and bugs. `openspec/` holds the plan for
-  picked-up work that needs one. Call what's in
-  Issues ideas: a proposal here means an OpenSpec
-  `proposal.md`.
-- Picking up an issue leaves it open and as
-  written. Once a change exists, its specs are
-  authoritative, so correct anything stale there
-  and not in the issue.
-- A new game, or a feature whose design has real
-  options to weigh, goes through an OpenSpec
-  change. On the issue's
-  branch: `/openspec-propose` (the proposal links
-  the issue), danny reviews the plan,
-  `/openspec-apply-change`, then
-  `/openspec-archive-change` before merging, so the
-  code, plan and specs land in one pull request.
-- Everything else (bugs, small changes to a game,
-  size budgets, docs, tooling) goes straight to a
-  pull request: the issue and a commit's
-  `Decision:` line hold what a spec would.
-- Specs grow only through changes. Don't write
-  specs for existing games up front: their tests
-  already pin that behavior.
-- The board auto-adds new issues from this repo,
-  so `gh issue create` needs no `--project`. Set
-  an issue's Status to In Progress when work on it
-  starts; closing it (or merging its PR) moves it
-  to Done.
-- An issue body says what and why, and ends with
-  `**Done when:**`, naming the observable result
-  (a behavior, a passing check, a merged change).
-  Keep it thin: the problem and the outcome.
-  Algorithms, file layout and test lists belong in
-  the OpenSpec change.
-- Labels: `priority:high|medium|low`, plus
-  GitHub's defaults (`bug`, `enhancement`, ...)
-  for type. `needs-review` means the work exists
-  and waits on danny's verdict.
-- Work happens on a branch named
-  `<issue>-<short-slug>` (e.g. `12-router-setup`)
-  and lands through a pull request whose
-  description says `Closes #<issue>`, so merging
-  closes the issue.
-- While an OpenSpec change is open, its options
-  and measurements go in the change's `design.md`,
-  and the choice that lasts goes in a commit's
-  `Decision:` line. Other decisions, findings and
-  progress go in the issue or PR thread, not in
-  ad-hoc notes files. A decision that should govern
-  all future work belongs in this file.
+- Run it as `npx backlog`: it is a pinned dev dependency, not a global install, so a fresh clone needs only
+  `npm ci`. Backlog's own instructions say `backlog`; read that as `npx backlog`. Where `node_modules` may be
+  missing, use `npx --no-install backlog`, since npx would otherwise fetch the unrelated `backlog` package.
+- Start a session with `npx backlog task list --plain` and pick from open work. `npx backlog board` shows the
+  board.
+- Drafts hold what isn't committed to yet: game ideas and bugs. Picking one up promotes it to a task
+  (`npx backlog draft promote <id>`).
+- Every piece of work has a task before it starts. If something new comes up mid-task, add a draft for it
+  instead of expanding scope.
+- A task's description says what and why; its acceptance criteria name the observable result (a behavior, a
+  passing check). The plan goes in the task once work starts, as Backlog's execution guide describes. For a new
+  game or a feature whose design has real options to weigh, danny reviews that plan before code is written;
+  everything else (bugs, small changes, size budgets, docs, tooling) goes straight to work.
+- Statuses: To Do, In Progress, Needs Review (the work exists and waits on danny's verdict), Done. Set
+  `--priority high|medium|low` and `--type` (`bug`, `feature`, `enhancement`, ...) on each task.
+- Work happens on a branch named `<task id>-<short-slug>` (e.g. `task-12-router-setup`) and lands through a
+  pull request. Opening it moves the task to Needs Review; once danny approves, the branch's last commit moves it
+  to Done, so merging carries the status with the code.
+- Measurements, findings and progress go in the task's notes (`--append-notes`), and longer design writing in a
+  Backlog doc (`npx backlog doc create`), not ad-hoc notes files. A decision that should govern all future work
+  belongs in this file.
 
 The git remote is named `origin`.
+
+## Backlog.md Workflow version: 1.57.4
+
+This project uses Backlog.md for task and project management.
+
+**At the beginning of each conversation in this project, run `npx backlog instructions overview` before answering or taking action. Re-read it only if you have not read it yet in the current conversation.**
+
+Use the overview to decide whether to search, read, create, or update Backlog tasks.
+
+Before task lifecycle actions, read the matching detailed guide:
+- `npx backlog instructions task-creation` before creating or splitting tasks
+- `npx backlog instructions task-execution` before planning, changing status or assignee, adding a plan or implementation notes, or implementing task work
+- `npx backlog instructions task-finalization` before checking acceptance criteria, writing final summaries, or moving tasks to terminal statuses
+
+Use `npx backlog <command> --help` before running unfamiliar commands. Help shows options, fields, and examples.
+
+Do not edit Backlog task, draft, document, decision, or milestone markdown files directly. Use the `npx backlog` CLI so metadata, relationships, and history stay consistent.
 

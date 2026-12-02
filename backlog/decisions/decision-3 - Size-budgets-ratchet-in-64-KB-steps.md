@@ -1,0 +1,32 @@
+---
+id: decision-3
+title: Size budgets ratchet in 64 KB steps
+date: '2026-12-02T02:35:43Z'
+status: accepted
+---
+## Context
+
+<!-- SECTION:CONTEXT:BEGIN -->
+Each game's `main.test.ts` enforces a size budget. A 16 KB step was finer than the tens of KB between toolchains (#30) and tripped on compiler releases, while the slips worth catching (a call falling to the dynamic tier) cost 150 KB or more.
+
+First recorded in commit 06a2d7e.
+<!-- SECTION:CONTEXT:END -->
+
+## Decision
+
+<!-- SECTION:DECISION:BEGIN -->
+Budgets ratchet in 64 KB steps (2048 at 512 KB, wordgame at 576 KB). A change that crosses one raises it one step in the same commit. The `Size:` line in commits keeps the fine-grained record.
+<!-- SECTION:DECISION:END -->
+
+## Consequences
+
+<!-- SECTION:CONSEQUENCES:BEGIN -->
+Revisit if: A costly change lands unnoticed inside one step.
+<!-- SECTION:CONSEQUENCES:END -->
+
+## Alternatives
+
+<!-- SECTION:ALTERNATIVES:BEGIN -->
+16 KB steps; no budget at all.
+<!-- SECTION:ALTERNATIVES:END -->
+

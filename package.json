@@ -17,8 +17,8 @@
     "scriptc": "0.4.11"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "1.16.1",
     "@types/node": "^24.19.2",
+    "backlog.md": "1.57.4",
     "typescript": "^7.0.2"
   }
 }
