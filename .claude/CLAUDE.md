@@ -10,8 +10,8 @@ costs 20 KB), that is a finding worth recording in the task, not only a workarou
 
 Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
 `bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
-The wordgame binary is about 540 KB stripped (tens of KB more or less on another toolchain), about 65 KB of it
-the word lists; 2048 is about 445 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 64 KB steps,
+The wordgame binary is about 605 KB stripped on clang 23 (tens of KB less on clang 18), about 65 KB of it
+the word lists; 2048 is about 510 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 64 KB steps,
 wide enough to ignore toolchains and small scriptc releases and narrow enough to catch a method call that falls to the dynamic tier:
 a change that crosses it raises it one step in the same commit. Any change in size gets a `Size:` line.
 
@@ -29,10 +29,11 @@ Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, whic
 and implements only a subset of Node's APIs natively.
 
 - Use Node APIs (`node:fs`, `process`). `tsconfig.json` loads only Node's types.
-  Some cost far more binary than they look: `node:readline` about 11 KB, an `'uncaughtException'` listener
-  about 26 KB.
-  Stripped size moves in 8-byte steps, but one new API can pull in tens of KB of runtime,
-  so measure it with `npm run build` before keeping it.
+  Some cost far more binary than they look: `node:readline` about 13 KB, an `'uncaughtException'` listener
+  about 57 KB.
+  One new API can pull in tens of KB of runtime, so measure it with `npm run build` before keeping it.
+  On clang 23 the file grows in 4 KB pages when code grows (on clang 18, in 8-byte steps), so measure a
+  small change with `size` (text plus data) rather than the file size.
 - The binary is the source of truth. Node runs code that scriptc can't compile, and unsupported code can
   still build, then throw at runtime. Running `npm run dev` only shows the game works in Node; `npm test` builds
   and exercises the real binary.
@@ -40,11 +41,12 @@ and implements only a subset of Node's APIs natively.
   `npm run coverage` fails if likely-hot code does (SC6101).
 - Unsupported: `eval` and `new Function` (throw `EvalError`), `WeakRef`, `FinalizationRegistry` callbacks,
   changing class prototypes, object-to-primitive `==`.
-- Idiom costs, measured on 0.4.11 (#34). A minimal program pays for runtime a game has usually linked already,
-  so measure in the game itself: `Number(process.argv[2])` costs 174 KB alone and 1.8 KB in 2048, and holding
-  `process.stdout` in a variable costs 240 KB alone and about 600 bytes in 2048.
-  A method call on a tuple type, even `.join`, falls to the dynamic tier (about 174 KB in a game), so type such
+- Idiom costs, measured on 0.4.17 (TASK-2). A minimal program pays for runtime a game has usually linked already,
+  so measure in the game itself: `Number(process.argv[2])` costs 185 KB alone and 1.7 KB in 2048, and holding
+  `process.stdout` in a variable costs 236 KB alone and under 100 bytes in 2048.
+  A method call on a tuple type, even `.join`, falls to the dynamic tier (about 345 KB in a game), so type such
   values as `number[]`. `Number()` on a `process.argv` element is dynamic where `parseInt` is not.
+  A `process.stdout` `'error'` listener also falls to the dynamic tier (about 360 KB) and never fires.
   An arrow passed to an array method compiles static and costs the same bytes as a top-level function.
   `process.stdin.pause()` is free once a game reads stdin.
   `npm run coverage` passes dynamic code unless it's hot; `scriptc coverage <file> --explain-dynamic` names each

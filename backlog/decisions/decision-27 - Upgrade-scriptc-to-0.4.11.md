@@ -1,8 +1,10 @@
 ---
+superseded_by: decision-33
+updated_date: '2026-12-02T03:03:26Z'
 id: decision-27
 title: Upgrade scriptc to 0.4.11
 date: '2026-12-02T02:35:56Z'
-status: accepted
+status: superseded
 ---
 ## Context
 

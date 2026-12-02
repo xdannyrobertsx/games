@@ -38,7 +38,7 @@ export function runInTerminal(app: App): void {
   }
 
   // Runs work and gives the terminal back if it throws, then lets the error crash the game as
-  // usual. Cheaper than an 'uncaughtException' listener, which cost about 26 KB of binary.
+  // usual. Cheaper than an 'uncaughtException' listener, which costs about 57 KB of binary.
   function guarded(work: () => void): void {
     let isDone: boolean = false;
     try {

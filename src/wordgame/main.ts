@@ -57,8 +57,9 @@ function playInTerminal(): void {
   });
 }
 
-// Splits stdin into lines itself: readline cost about 11 KB of binary for this alone.
-// A last line without a newline is never played; an 'end' listener for it cost 4 KB.
+// Splits stdin into lines itself: readline costs about 13 KB of binary for this alone.
+// A last line without a newline is never played; an 'end' listener for it cost 4 KB on scriptc 0.4.5
+// and costs 664 bytes on 0.4.17, so that reason no longer holds (DRAFT-9).
 function playLines(): void {
   let pending: string = "";
 
@@ -79,7 +80,7 @@ function playLines(): void {
     if (isOver(game)) process.stdin.pause();
   }
 
-  // scriptc 0.4.11 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
+  // scriptc 0.4.17 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
   // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
   process.on("SIGPIPE", () => process.exit(141));
   show(firstMessage);
