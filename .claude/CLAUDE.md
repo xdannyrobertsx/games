@@ -66,61 +66,12 @@ Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package man
 
 ## Commit messages
 
-Short by default; a decision always gets written down, as a Backlog decision record (see Tracking work) added in
-the same commit as the code it governs. The comment at that code holds the decision's current state and names its
-record (`decision-12`); the commit's `Decision:` line ties the record to when it changed.
-
-```
-<area>: <imperative summary, under 60 chars>
-
-<What changed, only what the subject and diff don't make obvious. 1-3 lines, or omit.>
-
-Decision: decision-<n> <title>   (one line per record this commit adds or supersedes)
-Size: <before> -> <after> stripped   (whenever the binary size changes)
-```
-
-- `area` is a directory in `src/` (`wordgame`, `2048`, `tui`, `common`) or `tooling`, `docs`.
-- Wrap the body at 72 columns. No restating the diff, no file lists, no "this commit".
-- A commit with no decision gets no `Decision:` line.
-- Create a record with `npx backlog decision create "<the choice>" -s accepted`, filling `--context` (why it came
-  up), `--decision` (the choice and why), `--alternatives` (the rejected one, if there was a real one) and
-  `--consequences` (starting with `Revisit if:`). Decisions 1-29 were carried over from commit messages; older
-  commits still hold their reasoning in `Decision:` paragraphs.
-- Changing a decision: create the new record, mark the old one with
-  `npx backlog decision edit decision-<old> --superseded-by decision-<new> -s superseded`, and update the code
-  comment in the same commit.
+Follow the format and rules in `docs/develop/workflow.md` (Commit messages, Decision records).
 
 ## Tracking work
 
-Backlog.md is the project management tool: tasks, drafts and decision records are Markdown files under `backlog/`,
-versioned with the code and committed with the work they describe (`auto_commit` is off).
-
-- Run it as `npx backlog`: it is a pinned dev dependency, not a global install, so a fresh clone needs only
-  `npm ci`. Backlog's own instructions say `backlog`; read that as `npx backlog`. Where `node_modules` may be
-  missing, use `npx --no-install backlog`, since npx would otherwise fetch the unrelated `backlog` package.
-- Start a session with `npx backlog task list --plain` and pick from open work. `npx backlog board` shows the
-  board.
-- Drafts hold what isn't committed to yet: game ideas and bugs. Picking one up promotes it to a task
-  (`npx backlog draft promote <id>`).
-- GitHub Issues stays open as the bug board for other people; the project's own work isn't tracked there.
-  Start a session with `gh issue list` too. Turn a new issue worth keeping into a draft that links it (`--ref`),
-  and close the issue with a comment naming the draft.
-- Every piece of work has a task before it starts. If something new comes up mid-task, add a draft for it
-  instead of expanding scope.
-- A task's description says what and why; its acceptance criteria name the observable result (a behavior, a
-  passing check). The plan goes in the task once work starts, as Backlog's execution guide describes. For a new
-  game or a feature whose design has real options to weigh, danny reviews that plan before code is written;
-  everything else (bugs, small changes, size budgets, docs, tooling) goes straight to work.
-- Statuses: To Do, In Progress, Needs Review (the work exists and waits on danny's verdict), Done. Set
-  `--priority high|medium|low` and `--type` (`bug`, `feature`, `enhancement`, ...) on each task.
-- Work happens on a branch named `<task id>-<short-slug>` (e.g. `task-12-router-setup`) and lands through a
-  pull request. Opening it moves the task to Needs Review; once danny approves, the task moves to Done in its own
-  pull request (decision-30).
-- Measurements, findings and progress go in the task's notes (`--append-notes`), and longer design writing in a
-  Backlog doc (`npx backlog doc create`), not ad-hoc notes files. A decision that should govern all future work
-  belongs in this file.
-
-The git remote is named `origin`.
+Follow `docs/develop/workflow.md`: Backlog tasks, drafts and decisions, GitHub Issues, branches, pull requests,
+and where notes and longer design writing go (`docs/`, decision-35).
 
 ## Backlog.md Workflow version: 1.57.4
 
