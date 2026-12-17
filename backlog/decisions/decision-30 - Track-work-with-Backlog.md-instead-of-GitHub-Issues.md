@@ -1,9 +1,10 @@
 ---
-updated_date: '2026-12-02T02:45:42Z'
+superseded_by: decision-36
+updated_date: '2026-12-17T06:24:20Z'
 id: decision-30
 title: Track work with Backlog.md instead of GitHub Issues
 date: '2026-12-02T02:37:20Z'
-status: accepted
+status: superseded
 ---
 ## Context
 

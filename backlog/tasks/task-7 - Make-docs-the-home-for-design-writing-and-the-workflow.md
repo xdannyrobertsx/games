@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:16:39Z'
-updated_date: '2026-12-17T06:23:03Z'
+updated_date: '2026-12-17T06:24:37Z'
 labels: []
 dependencies: []
 priority: low
@@ -39,6 +39,8 @@ With the docs/ bundle in place (TASK-6), two things were left open: CLAUDE.md se
 
 <!-- SECTION:NOTES:BEGIN -->
 Rules that were only in CLAUDE.md and now live in workflow.md: auto_commit off, remote origin, read "backlog" as "npx backlog", start a session with task list and gh issue list, the GitHub Issues to draft routine, plan per the execution guide, what Needs Review means, no "this commit", no Decision: line without a decision, decisions 1-29 provenance, all-future-work decisions also go in CLAUDE.md. Bundle check: 12 concept files, 0 errors, 0 warnings.
+
+Added at danny's request in the same PR: decision-36 supersedes decision-30, making the Done commit the last commit of the work's own pull request (one merge per task); workflow.md step 6 updated. Bundle check: 0 errors, 0 warnings.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

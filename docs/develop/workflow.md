@@ -4,9 +4,9 @@ title: Workflow
 description: Tasks, branches, pull requests, commit messages and decision records.
 tags: [contributors, process]
 sources:
-  - id: d30
-    resource: ../../backlog/decisions/decision-30 - Track-work-with-Backlog.md-instead-of-GitHub-Issues.md
-    title: decision-30, track work with Backlog.md
+  - id: d36
+    resource: ../../backlog/decisions/decision-36 - Track-work-with-Backlog.md-Done-lands-with-the-work.md
+    title: decision-36, track work with Backlog.md; Done lands with the work
   - id: d32
     resource: ../../backlog/decisions/decision-32 - Record-decisions-as-Backlog-decision-records.md
     title: decision-32, record decisions as Backlog decision records
@@ -16,14 +16,14 @@ sources:
   - id: config
     resource: ../../backlog/config.yml
     title: backlog/config.yml
-generated: { by: anamnesis/0.3.0, at: "2026-12-17T06:17:07Z" }
+generated: { by: anamnesis/0.3.0, at: "2026-12-17T06:24:28Z" }
 ---
 
 # Workflow
 
 Work is tracked with Backlog.md (`backlog.md` on npm): tasks, drafts and decision records
 are Markdown files under `backlog/`, versioned with the code and committed with the work they
-describe.[^d30] Backlog never commits on its own (`auto_commit` is off), so its files go in the commit of the
+describe.[^d36] Backlog never commits on its own (`auto_commit` is off), so its files go in the commit of the
 work they describe. The git remote is named `origin`.
 
 ## Running Backlog
@@ -58,7 +58,8 @@ draft.
    use (frontmatter with a `type`, `title`, `description`, `sources` and `generated`) and a line in its
    section's index.[^d35]
 5. **Pull request.** The work lands through a pull request; opening it moves the task to Needs Review.
-6. **Done.** Once the maintainer approves, the task moves to Done in its own pull request.[^d30]
+6. **Done.** Once the maintainer approves, the pull request's last commit moves the task to Done, so one merge
+   lands the work and its status together.[^d36]
 
 Statuses are To Do, In Progress, Needs Review (the work exists and waits on the maintainer's verdict) and
 Done.[^config]
@@ -96,7 +97,7 @@ governs.[^d32] The comment at that code states the decision's current state and 
   `npx backlog decision edit decision-<old> --superseded-by decision-<new> -s superseded`, and update the
   code comment in the same commit.
 
-[^d30]: decision-30
+[^d36]: decision-36
 [^d32]: decision-32
 [^d35]: decision-35
 [^config]: `backlog/config.yml · statuses`
