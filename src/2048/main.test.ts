@@ -15,10 +15,10 @@ import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen
 
 const BIN = "bin/2048";
 // A ratchet: the next 64 KB step above the largest size expected across toolchains. clang 23 builds
-// tens of KB more than clang 18 (#30): 510,904 bytes on scriptc 0.4.17. The step is wide so that
-// only a real slip trips it, like the 345 KB of a method call that falls to scriptc's dynamic tier.
+// tens of KB more than clang 18 (#30): 527,528 bytes on scriptc 0.6.0. The step is wide so that
+// only a real slip trips it, like the 247 KB of a method call that falls to scriptc's dynamic tier.
 // Any change that crosses it raises it one step in the same commit.
-const SIZE_BUDGET = 8 * 64 * 1024;
+const SIZE_BUDGET = 9 * 64 * 1024;
 
 const UP = "\x1b[A";
 const DOWN = "\x1b[B";
