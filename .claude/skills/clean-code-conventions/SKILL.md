@@ -2,7 +2,7 @@
 name: clean-code-conventions
 description: Use when planning or thinking about what good, clean, and efficient code looks like at a high level
 metadata:
-  version: "0.2"
+  version: "0.3"
 ---
 
 Code is clean if it can be understood easily – by everyone on the team. Clean
@@ -70,6 +70,10 @@ maintainability.
 6. Use as explanation of intent.
 7. Use as clarification of code.
 8. Use as warning of consequences.
+9. When in doubt, recall chapters 12 and 13 of "A Philosophy of
+Software Design" by John Ousterhout -
+specifically, the idea of non-obvious comments.
+
 
 ## Source code structure
 
