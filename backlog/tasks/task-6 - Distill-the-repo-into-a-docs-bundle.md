@@ -1,11 +1,11 @@
 ---
 id: TASK-6
 title: Distill the repo into a docs/ bundle
-status: Needs Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T05:57:17Z'
-updated_date: '2026-12-17T06:08:28Z'
+updated_date: '2026-12-17T06:13:56Z'
 labels: []
 dependencies: []
 priority: medium
