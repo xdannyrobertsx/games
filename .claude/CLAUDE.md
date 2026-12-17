@@ -1,3 +1,6 @@
+What is true about the games, the code and the tooling is in `docs/` (start at `docs/index.md`); this file
+says how to work here.
+
 ## Goal: a love letter to JavaScript
 
 These games show that JavaScript, which started as the web page's language, can express a game's logic anywhere,
@@ -8,12 +11,11 @@ query, and input arrives as events that update state and trigger a redraw. Reach
 to express an idea first. Where it and scriptc pull apart (a callback that falls to the dynamic tier, an API that
 costs 20 KB), that is a finding worth recording in the task, not only a workaround.
 
-Small binaries are the constraint that keeps this fair, not the purpose: a JavaScript game shouldn't cost what
-`bun build --compile` does (measured once at about 109 MB). Weigh binary size whenever you add code.
-The wordgame binary is about 626 KB stripped on clang 23 (tens of KB less on clang 18), about 65 KB of it
-the word lists; 2048 is about 528 KB. Each game's `main.test.ts` enforces its own size budget that ratchets in 64 KB steps,
-wide enough to ignore toolchains and small scriptc releases and narrow enough to catch a method call that falls to the dynamic tier:
-a change that crosses it raises it one step in the same commit. Any change in size gets a `Size:` line.
+Small binaries are the constraint that keeps this fair, not the purpose: writing a game in JavaScript shouldn't
+mean shipping a hundred megabytes. Weigh binary size whenever you add code.
+Current sizes, budgets and how to measure are in `docs/develop/binary-size.md`. Each game's `main.test.ts` enforces
+its own size budget that ratchets in 64 KB steps: a change that crosses it raises it one step in the same commit.
+Any change in size gets a `Size:` line.
 
 ## Choosing what to work on
 
@@ -29,8 +31,7 @@ Game code in `src/` (everything except `*.test.ts`) is compiled by scriptc, whic
 and implements only a subset of Node's APIs natively.
 
 - Use Node APIs (`node:fs`, `process`). `tsconfig.json` loads only Node's types.
-  Some cost far more binary than they look: `node:readline` about 7 KB, an `'uncaughtException'` listener
-  about 38 KB.
+  Some cost far more binary than they look (`docs/develop/binary-size.md` lists measured costs).
   One new API can pull in tens of KB of runtime, so measure it with `npm run build` before keeping it.
   On clang 23 the file grows in 4 KB pages when code grows (on clang 18, in 8-byte steps), so measure a
   small change with `size` (text plus data) rather than the file size.
@@ -41,17 +42,9 @@ and implements only a subset of Node's APIs natively.
   `npm run coverage` fails if likely-hot code does (SC6101).
 - Unsupported: `eval` and `new Function` (throw `EvalError`), `WeakRef`, `FinalizationRegistry` callbacks,
   changing class prototypes, object-to-primitive `==`.
-- Idiom costs, measured on 0.6.0 (TASK-4). A minimal program pays for runtime a game has usually linked already,
-  so measure in the game itself: holding `process.stdout` in a variable costs 280 KB alone and under 100 bytes
-  in 2048.
-  A method call on a tuple type, even `.join`, falls to the dynamic tier (about 247 KB in a game), so type such
-  values as `number[]`. `Number()` on a `process.argv` element compiles static since 0.6.0 (dynamic before).
-  A `process.stdout` `'error'` listener also falls to the dynamic tier (about 266 KB) and never fires.
-  An arrow passed to an array method compiles static and costs the same bytes as a top-level function.
-  `process.stdin.pause()` is free once a game reads stdin.
-  `npm run coverage` passes dynamic code unless it's hot; `scriptc coverage <file> --explain-dynamic` names each
-  piece, and its `in dynamic tier` line counts them even when the headline says 100% static.
-  `scriptc build <file> --strict` fails on any dynamic code at all (DRAFT-13).
+- Measure an idiom in the game itself, not a minimal program, which pays for runtime a game has usually linked
+  already. Type would-be tuples as `number[]`: a method call on a tuple type falls to the dynamic tier. Measured
+  idiom costs and the dynamic-tier tools (`--explain-dynamic`, `--strict`) are in `docs/develop/binary-size.md`.
 - No npm dependencies by default. If one is worth it, it needs type declarations, a clean
   `npm run coverage`, a test against the binary, and a look at the size change.
 - `src/wordgame/words.ts` is generated (see its header): packed, sorted strings rather than arrays, so the lists cost one byte per letter.
@@ -68,15 +61,8 @@ Node 24 (pinned in `.nvmrc`) runs the dev loop and tests; npm is the package man
 
 - Node runs `.ts` files directly by stripping types, so use only erasable syntax: no enums, namespaces,
   or constructor parameter properties. `tsc` enforces this (`erasableSyntaxOnly`).
-- `npm install`, `npm run <script>`, `npx <package> <command>`
-- `npm test` runs `node:test` tests (each game's binary test builds that game first)
-- `npm run check` type checks game code and tests with `tsc`
-- A game is any `src/<game>/` with a `main.ts`; `src/tui/` and `src/common/` hold what games share.
-  `npm run build` builds each game's stripped binary to `bin/` and prints its size, and `npm run coverage` checks
-  each compiles fully static; both take game names to do fewer (`npm run build -- 2048`).
-  `npm run dev -- <game> [args]` plays one in Node
-- `npm run preview -- <out.html> <keys> <command...>` plays a binary in a terminal and writes its last frame as HTML,
-  so a design can be checked by screenshot. `tools/` is Node-only tooling (shared with the tests), never compiled
+- The commands (`npm ci`, `dev`, `check`, `test`, `coverage`, `build`, `preview`) are in `docs/develop/setup.md`.
+  `tools/` is Node-only tooling (shared with the tests), never compiled.
 
 ## Commit messages
 
@@ -128,8 +114,8 @@ versioned with the code and committed with the work they describe (`auto_commit`
 - Statuses: To Do, In Progress, Needs Review (the work exists and waits on danny's verdict), Done. Set
   `--priority high|medium|low` and `--type` (`bug`, `feature`, `enhancement`, ...) on each task.
 - Work happens on a branch named `<task id>-<short-slug>` (e.g. `task-12-router-setup`) and lands through a
-  pull request. Opening it moves the task to Needs Review; once danny approves, the branch's last commit moves it
-  to Done, so merging carries the status with the code.
+  pull request. Opening it moves the task to Needs Review; once danny approves, the task moves to Done in its own
+  pull request (decision-30).
 - Measurements, findings and progress go in the task's notes (`--append-notes`), and longer design writing in a
   Backlog doc (`npx backlog doc create`), not ad-hoc notes files. A decision that should govern all future work
   belongs in this file.
