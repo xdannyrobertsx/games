@@ -1,11 +1,11 @@
 ---
 id: TASK-4
 title: Upgrade scriptc from 0.4.17 to 0.6.0
-status: Needs Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T04:58:08Z'
-updated_date: '2026-12-17T05:10:11Z'
+updated_date: '2026-12-17T05:38:08Z'
 labels: []
 dependencies: []
 references:
