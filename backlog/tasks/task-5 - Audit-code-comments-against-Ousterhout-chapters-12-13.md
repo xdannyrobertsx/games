@@ -1,11 +1,11 @@
 ---
 id: TASK-5
 title: Audit code comments against Ousterhout chapters 12-13
-status: Needs Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T05:40:27Z'
-updated_date: '2026-12-17T05:42:56Z'
+updated_date: '2026-12-17T06:13:55Z'
 labels: []
 dependencies: []
 priority: medium
