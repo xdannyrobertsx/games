@@ -25,6 +25,7 @@ export function clear(grid: Grid): void {
   grid.styles.fill(0);
 }
 
+// char is a UTF-16 code and style a palette index; a cell outside the grid is ignored
 export function setCell(grid: Grid, x: number, y: number, char: number, style: number): void {
   if (x < 0 || y < 0 || x >= grid.width || y >= grid.height) return;
   const i: number = y * grid.width + x;
@@ -36,11 +37,12 @@ export function text(grid: Grid, x: number, y: number, value: string, style: num
   for (let i = 0; i < value.length; i++) setCell(grid, x + i, y, value.charCodeAt(i), style);
 }
 
-// text centered between columns 0 and grid.width
+// text centered across the whole grid, a column left of center when the space doesn't split evenly
 export function centered(grid: Grid, y: number, value: string, style: number): void {
   text(grid, (grid.width - value.length) >> 1, y, value, style);
 }
 
+// paints a rectangle in style, blanking whatever characters it covers
 export function fill(grid: Grid, x: number, y: number, width: number, height: number, style: number): void {
   for (let row = y; row < y + height; row++) {
     for (let column = x; column < x + width; column++) setCell(grid, column, row, SPACE, style);

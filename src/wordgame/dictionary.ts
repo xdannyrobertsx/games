@@ -40,6 +40,7 @@ export function isAnswer(word: string): boolean {
   return inList(ANSWERS, word);
 }
 
+// lowercase a-z only, so callers lowercase first; "" passes
 export function isLetters(text: string): boolean {
   for (let i = 0; i < text.length; i++) {
     const code: number = text.charCodeAt(i);

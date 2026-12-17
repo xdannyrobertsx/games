@@ -15,9 +15,11 @@ export type Game = {
   score: number;
   // a tile has reached GOAL; play goes on
   won: boolean;
+  // the game's own seeded source, so the same seed and moves replay the same tiles (decision-22)
   random: () => number;
 };
 
+// a line after slide(): its tiles from the start, and the points its merges scored
 export type Slid = { tiles: number[]; points: number };
 
 export function newGame(seed: number): Game {

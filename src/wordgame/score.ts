@@ -2,13 +2,15 @@
 import { ALPHABET_SIZE, WORD_LENGTH, letterIndex } from "./dictionary.ts";
 import { zeros } from "../common/arrays.ts";
 
-// One scale for tiles and keyboard keys. Higher means more is known, so a key keeps the highest mark it has seen.
+// One scale for tiles and keyboard keys (decision-7). Higher means more is known, so a key keeps the
+// highest mark it has seen.
 export const UNKNOWN: number = 0;
 export const ABSENT: number = 1;
 export const PRESENT: number = 2;
 export const CORRECT: number = 3;
 
-// Exact matches are marked first, so a repeated letter is only PRESENT as many times as the answer has it.
+// Both words are WORD_LENGTH lowercase letters. Exact matches are marked first, so a repeated letter
+// is only PRESENT as many times as the answer has it.
 export function score(guess: string, answer: string): number[] {
   const marks: number[] = [];
   const unmatched: number[] = zeros(ALPHABET_SIZE);

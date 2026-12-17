@@ -14,7 +14,7 @@ const EMPTY: number = 3;
 const FIRST_TILE: number = 5;
 
 // red, green, blue. An array, not a [number, number, number] tuple: scriptc 0.6.0 sends a method
-// call on a tuple (even .join) to its dynamic tier, which costs about 247 KB of binary.
+// call on a tuple (even .join) to its dynamic tier, which costs about 247 KB of binary (decision-21).
 type Rgb = number[];
 const EMPTY_COLOR: Rgb = [58, 58, 60];
 // The classic 2048 colors, light to warm to gold. The first two are pale, so their numbers are dark.
@@ -52,7 +52,7 @@ type Layout = { tileWidth: number; tileHeight: number; columnGap: number };
 const LARGE: Layout = { tileWidth: 8, tileHeight: 5, columnGap: 2 };
 const SMALL: Layout = { tileWidth: 6, tileHeight: 3, columnGap: 1 };
 
-// no 4x4 game can score more (the most is under 4 million)
+// no 4x4 game can score more (the most is under 4 million), so every frame is one width (decision-26)
 const MOST_SCORE: number = 9999999;
 
 // the small layout with a margin, for output that isn't a terminal, and wide enough for the end

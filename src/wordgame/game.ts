@@ -17,7 +17,7 @@ export type Game = {
   candidates: number[];
 };
 
-// the answer must pass isAnswer(), or the candidates would never include it
+// the answer must pass isAnswer(), or the candidates would never include it (decision-15)
 export function newGame(answer: string): Game {
   const candidates: number[] = [];
   for (let i = 0; i < wordCount(ANSWERS); i++) candidates.push(i);
@@ -26,7 +26,7 @@ export function newGame(answer: string): Game {
 
 // A word stays a candidate if, as the answer, it would have shown the same marks for this guess.
 // Asking score() is correct by definition, repeated letters included, with no constraints to get wrong;
-// earlier guesses already removed what they rule out, so only the newest guess is checked.
+// earlier guesses already removed what they rule out, so only the newest guess is checked (decision-14).
 function narrow(candidates: number[], guess: string, marks: number[]): number[] {
   const kept: number[] = [];
   for (const index of candidates) {
@@ -51,6 +51,7 @@ export function rejectionFor(guess: string): string {
   return "";
 }
 
+// the guess must pass rejectionFor(): play() records whatever it is given
 export function play(game: Game, guess: string): void {
   const marks: number[] = score(guess, game.answer);
   game.guesses.push(guess);

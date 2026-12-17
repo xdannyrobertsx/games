@@ -14,7 +14,7 @@ import { PALETTE, SMALL_HEIGHT, SMALL_WIDTH, draw, endMessage } from "./screen.t
 const PLAYING_HINT: string = "type a word · enter to guess · ctrl+c to quit";
 
 // Play the word of the day unless one was given on the command line. A given word must be one the
-// daily game could pick, so the words-left count always includes it.
+// daily game could pick, so the words-left count always includes it (decision-15).
 const answer: string = process.argv.length > 2 ? process.argv[2].toLowerCase() : todaysAnswer();
 if (!isAnswer(answer)) {
   process.stderr.write("not a " + WORD_LENGTH + "-letter word from the answer list: " + answer + "\n");
@@ -57,9 +57,9 @@ function playInTerminal(): void {
   });
 }
 
-// Splits stdin into lines itself: readline costs about 7 KB of binary for this alone.
-// A last line without a newline is never played; an 'end' listener for it cost 4 KB on scriptc 0.4.5
-// and costs about 1.4 KB on 0.6.0, so that reason no longer holds (DRAFT-9).
+// Splits stdin into lines itself: readline costs about 7 KB of binary for this alone (decision-10).
+// A last line without a newline is never played (decision-11), though the 'end' listener that would
+// play it now costs only about 1.4 KB (DRAFT-9).
 function playLines(): void {
   let pending: string = "";
 
@@ -76,24 +76,26 @@ function playLines(): void {
     }
     play(game, word);
     show(isOver(game) ? endMessage(game) : "");
-    // with nothing left to read, the process ends by itself
+    // with nothing left to read, the process ends by itself (decision-10)
     if (isOver(game)) process.stdin.pause();
   }
 
   // scriptc 0.6.0 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
-  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
+  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal
+  // would (decision-28).
   process.on("SIGPIPE", () => process.exit(141));
   show(firstMessage);
   process.stdin.on("data", (chunk: Buffer) => {
     const lines: string[] = (pending + chunk.toString("utf8")).split("\n");
     pending = lines.pop() ?? "";
     for (const line of lines) {
+      // the chunk that ends the game can carry more lines; they don't count (decision-8)
       if (!isOver(game)) guess(line);
     }
   });
 }
 
-// the one-line layout as plain text
+// the small layout as plain text
 function frameText(message: string, hint: string): string {
   const grid: Grid = newGrid(SMALL_WIDTH, SMALL_HEIGHT);
   draw(grid, game, "", message, hint);
