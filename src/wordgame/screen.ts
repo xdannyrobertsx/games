@@ -54,7 +54,7 @@ const KEY_ROWS: string[] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const KEY_WIDTH: number = 3;
 const KEY_ROW_WIDTH: number = KEY_ROWS[0].length * (KEY_WIDTH + 1) - 1;
 
-// the size of the one-line layout with a margin, for output that isn't a terminal
+// the size of the small layout with a margin, for output that isn't a terminal
 export const SMALL_WIDTH: number = KEY_ROW_WIDTH + 4;
 export const SMALL_HEIGHT: number = heightOf(SMALL);
 

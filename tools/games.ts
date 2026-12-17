@@ -1,5 +1,5 @@
 // Building, checking and running the games by name. A game is a directory in src/ with a main.ts,
-// so adding one needs no change here or in package.json.
+// so adding one needs no change here or in package.json (decision-18).
 // usage: npm run build -- [game...]       stripped binaries in bin/, with their sizes
 //        npm run coverage -- [game...]    fails unless each compiles fully static
 //        npm run dev -- <game> [args...]  plays one in Node

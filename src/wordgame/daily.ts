@@ -1,6 +1,6 @@
 // Choosing the word of the day.
 //
-// PRNG decision: the answer list is shuffled once with a seeded Fisher-Yates using mulberry32,
+// decision-5: the answer list is shuffled once with a seeded Fisher-Yates using mulberry32,
 // and day N plays entry N of the shuffled list (wrapping once every answer has played, ~6.3 years).
 // - Why shuffle at all: walking the sorted list in order would make tomorrow's word obvious.
 //   A shuffle (instead of hashing each day to an index) also means no answer repeats until all have been played.
@@ -32,7 +32,7 @@ function shuffledIndexes(count: number, seed: number): number[] {
 
 const ORDER: number[] = shuffledIndexes(wordCount(ANSWERS), SEED);
 
-// days since 1970-01-01 in local time, so the word changes at the player's midnight
+// days since 1970-01-01 in local time, so the word changes at the player's midnight (decision-6)
 export function localDay(nowMs: number, tzOffsetMinutes: number): number {
   return Math.floor((nowMs - tzOffsetMinutes * MS_PER_MINUTE) / MS_PER_DAY);
 }

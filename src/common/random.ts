@@ -2,7 +2,7 @@
 //
 // mulberry32: a few lines of 32-bit integer math (Math.imul, >>>), so it adds almost nothing to the
 // binary, needs no dependency (the seedrandom package would be an untyped npm dependency for scriptc),
-// and gives the same sequence under Node and the scriptc binary. Not for security.
+// and gives the same sequence under Node and the scriptc binary (decision-5). Not for security.
 
 const UINT32_RANGE: number = 4294967296;
 

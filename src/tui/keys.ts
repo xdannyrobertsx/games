@@ -1,9 +1,9 @@
 // Decoding the bytes stdin sends in raw mode into key events shaped like the browser's KeyboardEvent:
 // `key` holds the same names ("a", "Enter", "Backspace", "ArrowUp"), so a game's input handling reads
-// like a keydown handler. Only the part of KeyboardEvent a terminal can report is here.
+// like a keydown handler (decision-19). Only the part of KeyboardEvent a terminal can report is here.
 // One chunk can hold several keys, as when text is pasted, and a slow link can split an escape
 // sequence across chunks, so the decoder keeps its place between chunks. Esc on its own, function
-// keys and Alt+key are dropped: a lone Esc looks like the start of a split sequence.
+// keys and Alt+key are dropped: a lone Esc looks like the start of a split sequence (decision-13).
 
 export type KeyEvent = { key: string; ctrlKey: boolean };
 
@@ -48,7 +48,7 @@ export function keysIn(decoder: KeyDecoder, chunk: Buffer): KeyEvent[] {
       else if (byte === 91 || byte === 79) decoder.state = IN_SEQUENCE;
     } else if (state === IN_SEQUENCE && byte >= 32) {
       // A control byte can't be part of a sequence, so it ends an unfinished one and is read as a
-      // key below: Ctrl+C still quits after a stray Alt+[.
+      // key below: Ctrl+C still quits after a stray Alt+[ (decision-23).
       const arrow: number = byte - FINAL_A;
       if (byte < 64 || byte > 126) decoder.state = IN_SEQUENCE;
       else if (arrow >= 0 && arrow < ARROWS.length) keys.push(plain(ARROWS[arrow]));

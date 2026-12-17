@@ -11,10 +11,9 @@ import { isOver, move, newGame } from "./game.ts";
 import type { Direction, Game } from "./game.ts";
 import { PALETTE, PLAYING_HINT, SMALL_HEIGHT, SMALL_WIDTH, draw } from "./screen.ts";
 
-// A fresh game each time unless a seed was given on the command line. parseInt, chosen when scriptc
-// ran Number(text) in its dynamic tier; 0.6.0 compiles Number() statically (DRAFT-12). parseInt
-// stops at the first character that isn't a digit ("1.5" and "1e3" read as 1), so a given seed must
-// also read back as typed.
+// A fresh game each time unless a seed was given on the command line. A seed must read back exactly
+// as typed (decision-25), which also refuses what parseInt would cut short ("1.5" and "1e3" read as 1).
+// parseInt rather than Number() dates from when scriptc ran Number() in its dynamic tier (DRAFT-12).
 const isSeeded: boolean = process.argv.length > 2;
 const seed: number = isSeeded ? parseInt(process.argv[2], 10) : Date.now();
 if (isSeeded && !(Number.isInteger(seed) && String(seed) === process.argv[2])) {
@@ -50,15 +49,17 @@ function directionOf(key: string): Direction | null {
 function playPiped(): void {
   const decoder: KeyDecoder = newKeyDecoder();
   // scriptc 0.6.0 ignores SIGPIPE and says nothing when a write to a closed pipe fails, where Node
-  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal would.
+  // throws EPIPE: piped into `head`, the game would play on with nobody reading. Exit as the signal
+  // would (decision-28).
   process.on("SIGPIPE", () => process.exit(141));
   process.stdout.write(frameText());
   process.stdin.on("data", (chunk: Buffer) => {
     for (const event of keysIn(decoder, chunk)) {
+      // the chunk that ends the game can carry more keys; they don't count (decision-8)
       if (!isOver(game)) keydown(event);
     }
     process.stdout.write(frameText());
-    // with nothing left to read, the process ends by itself
+    // with nothing left to read, the process ends by itself (decision-10)
     if (isOver(game)) process.stdin.pause();
   });
 }
