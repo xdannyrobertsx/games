@@ -1,11 +1,11 @@
 ---
 id: TASK-7
 title: Make docs/ the home for design writing and the workflow
-status: Needs Review
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-17T06:16:39Z'
-updated_date: '2026-12-17T06:17:22Z'
+updated_date: '2026-12-17T06:23:03Z'
 labels: []
 dependencies: []
 priority: low
